@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { usePreferenceStore } from '@/stores/usePreferenceStore';
 import { useAgentStore } from '@/stores/useAgentStore';
 import { useUIStore } from '@/stores/useUIStore';
+import { useStreak } from '@/hooks/useStreak';
 import { SkillEventBus, SWIPE_RECORDED } from '@clawd/agent-core';
 import type { SwipeRecordedPayload, SwipeCategory } from '@clawd/agent-core';
 import type { SwipeQueueItem } from '@/stores/types';
@@ -53,6 +54,7 @@ export function useSwipe({
   const { user } = useAuth();
   const addMessage = useAgentStore((s) => s.addMessage);
   const setSwipeMode = useUIStore((s) => s.setSwipeMode);
+  const { recordDailySwipe } = useStreak();
 
   const recordSwipeInStore = usePreferenceStore((s) => s.recordSwipe);
   const setSwipeQueue = usePreferenceStore((s) => s.setSwipeQueue);
@@ -234,7 +236,10 @@ export function useSwipe({
         triggerRecompute();
       }
 
-      // 8. Auto-refresh queue if running low
+      // 8. Record daily swipe for streak tracking
+      recordDailySwipe();
+
+      // 9. Auto-refresh queue if running low
       maybeRefreshQueue();
     },
     [
@@ -244,6 +249,7 @@ export function useSwipe({
       eventBus,
       triggerRecompute,
       maybeRefreshQueue,
+      recordDailySwipe,
     ],
   );
 

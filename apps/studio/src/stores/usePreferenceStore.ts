@@ -42,6 +42,7 @@ interface PreferenceActions {
   updateProfile: (profile: TasteProfile) => void;
   loadProfile: (profile: TasteProfile, swipeCount: number, streak: number, badges: string[], unlockedCategories: SwipeCategory[]) => void;
   incrementStreak: () => void;
+  setStreak: (count: number) => void;
   unlockCategory: (category: SwipeCategory) => void;
   setSwipeQueue: (queue: SwipeQueueItem[]) => void;
   addToSwipeQueue: (items: SwipeQueueItem[]) => void;
@@ -122,6 +123,11 @@ export const usePreferenceStore = create<PreferenceStore>()(
     incrementStreak: () =>
       set((state) => {
         state.currentStreak += 1;
+      }),
+
+    setStreak: (count) =>
+      set((state) => {
+        state.currentStreak = count;
       }),
 
     unlockCategory: (category) =>

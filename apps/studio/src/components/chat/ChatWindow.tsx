@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { MessageBubble } from './MessageBubble'
 import { SwipeInline } from '@/components/swipe/SwipeInline'
+import { DailyDropBanner } from '@/components/gamification/DailyDropBanner'
 import { useAgentStore } from '@/stores/useAgentStore'
 import { useUIStore } from '@/stores/useUIStore'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -17,7 +18,12 @@ export function ChatWindow({ projectId, sessionId, eventBus }: ChatWindowProps) 
   const messages = useAgentStore((s) => s.messages)
   const isProcessing = useAgentStore((s) => s.isProcessing)
   const swipeMode = useUIStore((s) => s.swipeMode)
+  const setSwipeMode = useUIStore((s) => s.setSwipeMode)
   const bottomRef = useRef<HTMLDivElement>(null)
+
+  const handleStartSwipe = useCallback(() => {
+    setSwipeMode(true)
+  }, [setSwipeMode])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -26,6 +32,11 @@ export function ChatWindow({ projectId, sessionId, eventBus }: ChatWindowProps) 
   return (
     <ScrollArea className="flex-1">
       <div className="mx-auto flex max-w-2xl flex-col gap-1 pb-4 pt-6">
+        {/* Daily design drop banner */}
+        {!swipeMode && (
+          <DailyDropBanner onStartSwipe={handleStartSwipe} />
+        )}
+
         {messages.length === 0 && !swipeMode && (
           <div className="flex flex-col items-center justify-center gap-3 px-4 py-20 text-center">
             <h2 className="text-xl font-semibold text-foreground">

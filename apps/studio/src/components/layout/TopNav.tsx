@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Flame, LogOut, Menu, User } from 'lucide-react'
+import { LogOut, Menu, User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { StreakCounter } from '@/components/gamification/StreakCounter'
 import { useAuth } from '@/hooks/useAuth'
 import { useUIStore } from '@/stores/useUIStore'
 
@@ -45,11 +46,7 @@ export function TopNav() {
       </div>
 
       <div className="flex items-center gap-3">
-        {/* Streak counter placeholder */}
-        <div className="flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground">
-          <Flame className="h-4 w-4 text-orange-400" />
-          <span>0</span>
-        </div>
+        <StreakCounter />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -452,7 +452,7 @@
       "phase": 8,
       "title": "Build streak system and daily design drops",
       "description": "Create StreakManager and useStreak.ts hook. Streak logic: increment on daily swipe, reset on missed day. Display streak counter in TopNav with fire animation. Implement streak milestone rewards (3/7/14/30/60 days). Create DailyDropBanner in chat: 'Your daily designs are ready!' with inline swipe cards on first visit of the day.",
-      "status": "pending",
+      "status": "done",
       "priority": "high",
       "estimated_effort": "1.5 days",
       "dependencies": ["4.3", "1.3"],
