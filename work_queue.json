@@ -362,7 +362,7 @@
       "phase": 6,
       "title": "Build analyze-brief and analyze-reference-image edge functions",
       "description": "Create analyze-brief: calls GPT-4.1-mini with taste profile context, returns structured JSON with style, colorPalette, roomType, budgetRange, keyRequirements, executionPlan. Create analyze-reference-image: calls GPT-4.1-mini with vision, extracts dominant_colors, materials, style_keywords, spatial_qualities, furniture_style, lighting_mood. Computes CLIP embedding. Inserts into reference_images. Both verify JWT and validate with Zod.",
-      "status": "pending",
+      "status": "done",
       "priority": "high",
       "estimated_effort": "1.5 days",
       "dependencies": ["1.3"],
