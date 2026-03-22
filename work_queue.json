@@ -343,7 +343,7 @@
       "phase": 6,
       "title": "Build generate-swipe-batch edge function",
       "description": "Create supabase/functions/generate-swipe-batch/index.ts. Accepts { userId, tasteProfile, unlockedCategories, count }. Generates items across MULTIPLE categories (distributes count across unlocked categories). Builds varied prompts per category from taste profile with exploration noise. Calls Gemini 2.5 Flash in parallel. Uploads results. Inserts into swipe_queue with category, style_tags. Computes alignment score. Flags is_perfect_match if > 0.95. Uses service role key (cron-triggered).",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "2 days",
       "dependencies": ["1.3", "6.1"],
