@@ -542,7 +542,7 @@
       "phase": 9,
       "title": "Build furniture placement, scene persistence, and floor plan export",
       "description": "Create FurnitureTool with catalog panel. TransformControls. Create useScenePersistence.ts — load/save to projects.floor_plan_data. Create FloorPlanExporter — orthographic top-down PNG, upload to Storage. Create floor-plan-3d skill and meshy-3d skill with edge functions.",
-      "status": "pending",
+      "status": "done",
       "priority": "medium",
       "estimated_effort": "3 days",
       "dependencies": ["9.1", "1.3", "3.2"],

@@ -9,11 +9,21 @@ import { WallTool } from './WallTool';
 import { OpeningTool } from './OpeningTool';
 import { FloorCeilingMesh } from './FloorCeilingMesh';
 import { FurnitureMesh } from './FurnitureMesh';
+import { FurnitureToolScene } from './FurnitureTool';
+import { setSelectedCatalogItem } from './furniture-state';
+import { FurnitureCatalog } from './FurnitureCatalog';
+import type { CatalogEntry } from './FurnitureCatalog';
+import { FloorPlanExporter } from './FloorPlanExporter';
 import { EditorToolbar } from './EditorToolbar';
 
 const GRID_SNAP = 0.25;
 
-export function EditorCanvas() {
+interface EditorCanvasProps {
+  projectId?: string | null;
+  userId?: string | null;
+}
+
+export function EditorCanvas({ projectId, userId }: EditorCanvasProps) {
   const toolMode = useUIStore((s) => s.toolMode);
   const selectedObjectId = useUIStore((s) => s.selectedObjectId);
   const setSelectedObjectId = useUIStore((s) => s.setSelectedObjectId);
@@ -27,6 +37,7 @@ export function EditorCanvas() {
 
   const controlsRef = useRef<OrbitControlsType>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [catalogSelectedId, setCatalogSelectedId] = useState<string | null>(null);
 
   const handlePointerMissed = useCallback(() => {
     if (toolMode === 'select') {
@@ -34,12 +45,36 @@ export function EditorCanvas() {
     }
   }, [toolMode, setSelectedObjectId]);
 
+  const handleCatalogSelect = useCallback((entry: CatalogEntry) => {
+    setCatalogSelectedId((prev) => {
+      if (prev === entry.id) {
+        setSelectedCatalogItem(null);
+        return null;
+      }
+      setSelectedCatalogItem(entry);
+      return entry.id;
+    });
+  }, []);
+
   const enableOrbit = toolMode === 'select' && !isDragging;
 
   return (
     <div className="relative flex h-full flex-col">
-      <EditorToolbar />
-      <div className="flex-1">
+      <div className="flex items-center justify-between">
+        <EditorToolbar />
+        <div className="pr-3">
+          <FloorPlanExporter projectId={projectId ?? null} userId={userId ?? null} />
+        </div>
+      </div>
+      <div className="relative flex-1">
+        {/* Furniture catalog panel (HTML overlay, outside Canvas) */}
+        {toolMode === 'furniture' && (
+          <FurnitureCatalog
+            onSelect={handleCatalogSelect}
+            selectedId={catalogSelectedId}
+          />
+        )}
+
         <Canvas
           camera={{ position: [8, 8, 8], fov: 50, near: 0.1, far: 200 }}
           onPointerMissed={handlePointerMissed}
@@ -103,6 +138,7 @@ export function EditorCanvas() {
                   setSelectedObjectId(item.id);
                 }
               }}
+              onDragStateChange={setIsDragging}
             />
           ))}
 
@@ -121,6 +157,11 @@ export function EditorCanvas() {
               walls={walls}
               ceilingHeight={ceilingHeight}
             />
+          )}
+
+          {/* Furniture placement tool (3D part) */}
+          {toolMode === 'furniture' && (
+            <FurnitureToolScene onDragStateChange={setIsDragging} />
           )}
 
           <GizmoHelper alignment="bottom-right" margin={[60, 60]}>
