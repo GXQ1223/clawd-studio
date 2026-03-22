@@ -6,10 +6,15 @@ on:
     paths:
       - "supabase/functions/**"
       - "supabase/config.toml"
+      - "supabase/migrations/**"
+  workflow_dispatch:
 
 concurrency:
   group: deploy-functions
   cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   deploy:
@@ -33,16 +38,23 @@ jobs:
       - name: Link project
         run: supabase link --project-ref $SUPABASE_PROJECT_REF
 
-      - name: Deploy all edge functions
-        run: |
-          for dir in supabase/functions/*/; do
-            fn_name=$(basename "$dir")
-            if [ "$fn_name" = "_shared" ]; then
-              continue
-            fi
-            echo "Deploying function: $fn_name"
-            supabase functions deploy "$fn_name" --no-verify-jwt=false
-          done
-
       - name: Deploy database migrations
         run: supabase db push
+
+      - name: Deploy edge functions
+        run: |
+          # Functions that require JWT verification (user-facing)
+          JWT_FUNCTIONS="generate-render update-taste-profile analyze-brief transcribe-voice analyze-reference-image meshy-image-to-3d meshy-poll-task"
+
+          # Functions that skip JWT (cron-triggered or dual-auth)
+          NO_JWT_FUNCTIONS="generate-swipe-batch cron-swipe-queue cron-check-in cron-streak-reminder generate-weekly-report"
+
+          for fn in $JWT_FUNCTIONS; do
+            echo "Deploying $fn (JWT verified)"
+            supabase functions deploy "$fn"
+          done
+
+          for fn in $NO_JWT_FUNCTIONS; do
+            echo "Deploying $fn (no JWT)"
+            supabase functions deploy "$fn" --no-verify-jwt
+          done
