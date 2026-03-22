@@ -634,7 +634,7 @@
       "phase": 10,
       "title": "Write README, CONTRIBUTING, and open-source docs",
       "description": "Write: README.md (product description, screenshots, tech stack, quick start, architecture overview, skill system), CONTRIBUTING.md (dev setup, PR process, how to write a skill), SKILL_AUTHORING.md (step-by-step skill creation guide), SECURITY.md, LICENSE (MIT). Update .env.example.",
-      "status": "pending",
+      "status": "done",
       "priority": "high",
       "estimated_effort": "1 day",
       "dependencies": ["10.3"],
