@@ -57,7 +57,7 @@ export interface TasteProfile {
   reference_image_ids: string[];
 }
 
-export type SidebarTab = 'skills' | 'profile' | 'settings' | 'moodboard';
+export type SidebarTab = 'skills' | 'profile' | 'settings' | 'moodboard' | 'editor';
 
 export type ToolMode = 'select' | 'wall' | 'door' | 'window' | 'furniture';
 

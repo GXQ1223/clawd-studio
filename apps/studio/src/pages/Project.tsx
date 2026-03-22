@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { MessageSquare, Box } from 'lucide-react';
 import { ChatWindow } from '@/components/chat/ChatWindow';
 import { ChatInput } from '@/components/chat/ChatInput';
+import { EditorCanvas } from '@/components/editor/EditorCanvas';
 import { SkillManager } from '@/components/layout/SkillManager';
 import { MoodBoard } from '@/components/workspace/MoodBoard';
 import { CategoryProgress } from '@/components/gamification/CategoryProgress';
 import { BadgeDisplay } from '@/components/gamification/BadgeDisplay';
+import { Button } from '@/components/ui/button';
 import { useAgentStore } from '@/stores/useAgentStore';
 import { usePreferenceStore } from '@/stores/usePreferenceStore';
 import { useUIStore } from '@/stores/useUIStore';
@@ -13,6 +16,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useSkillRegistry } from '@/hooks/useSkillRegistry';
 import { useDesignerAgent } from '@/hooks/useDesignerAgent';
 import { supabase } from '@/lib/supabase';
+import { cn } from '@/lib/utils';
 import type { AgentMessage } from '@/stores/types';
 import type { Database, Json } from '@/lib/database.types';
 import type { Discipline } from '@clawd/agent-core';
@@ -32,6 +36,7 @@ export default function Project() {
   const [sessionLoaded, setSessionLoaded] = useState(false);
   const [projectType, setProjectType] = useState<Discipline>('interior');
   const [isUploading, setIsUploading] = useState(false);
+  const [activeTab, setActiveTab] = useState<'chat' | 'editor'>('chat');
 
   // Load or create session and messages
   useEffect(() => {
@@ -353,17 +358,45 @@ export default function Project() {
   return (
     <div className="flex h-full">
       <div className="flex flex-1 flex-col">
-        <ChatWindow
-          projectId={projectId ?? ''}
-          sessionId={currentSession ?? ''}
-          eventBus={eventBus}
-        />
-        <ChatInput
-          onSend={handleSend}
-          onImageUpload={handleImageUpload}
-          disabled={isProcessing}
-          isUploading={isUploading}
-        />
+        {/* Tab switcher: Chat | Editor */}
+        <div className="flex items-center gap-1 border-b border-border bg-background/80 px-3 py-1">
+          <Button
+            variant={activeTab === 'chat' ? 'secondary' : 'ghost'}
+            size="sm"
+            className={cn('gap-1.5 text-xs', activeTab === 'chat' && 'ring-1 ring-primary')}
+            onClick={() => setActiveTab('chat')}
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            Chat
+          </Button>
+          <Button
+            variant={activeTab === 'editor' ? 'secondary' : 'ghost'}
+            size="sm"
+            className={cn('gap-1.5 text-xs', activeTab === 'editor' && 'ring-1 ring-primary')}
+            onClick={() => setActiveTab('editor')}
+          >
+            <Box className="h-3.5 w-3.5" />
+            3D Editor
+          </Button>
+        </div>
+
+        {activeTab === 'chat' ? (
+          <>
+            <ChatWindow
+              projectId={projectId ?? ''}
+              sessionId={currentSession ?? ''}
+              eventBus={eventBus}
+            />
+            <ChatInput
+              onSend={handleSend}
+              onImageUpload={handleImageUpload}
+              disabled={isProcessing}
+              isUploading={isUploading}
+            />
+          </>
+        ) : (
+          <EditorCanvas />
+        )}
       </div>
 
       {/* Skill Manager panel in sidebar area */}

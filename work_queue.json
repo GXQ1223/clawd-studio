@@ -523,7 +523,7 @@
       "phase": 9,
       "title": "Build basic 3D editor",
       "description": "Install three, @react-three/fiber, @react-three/drei. Create EditorCanvas with OrbitControls and grid. Create WallTool, WallMesh, Toolbar (select, wall, door, window, furniture). Grid snapping 0.25m. OpeningTool for doors/windows. FloorCeiling auto-generation. Store in useSceneStore. Accessible from project workspace as a tab/panel alongside chat.",
-      "status": "pending",
+      "status": "done",
       "priority": "medium",
       "estimated_effort": "3 days",
       "dependencies": ["1.4"],
