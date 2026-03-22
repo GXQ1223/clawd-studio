@@ -9,3 +9,4 @@ run_loop.log
 .vite/
 coverage/
 .turbo/
+supabase/.temp/

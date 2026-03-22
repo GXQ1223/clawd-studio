@@ -14,7 +14,6 @@ import type {
   CheckInContext,
 } from './types';
 import {
-  CONVERSATION_SIGNAL_WEIGHT,
   MIN_INTERVIEW_QUESTIONS,
   MAX_INTERVIEW_QUESTIONS,
 } from './types';
@@ -403,9 +402,11 @@ export class ConversationAgentSkill implements SkillPlugin {
   ): Promise<void> {
     if (!this.eventEmitter || preferences.length === 0) return;
 
+    // Note: conversation source weight (2x) is applied in profile-computation.ts
+    // via SOURCE_WEIGHTS — do NOT multiply here to avoid double-weighting
     const signals = preferences.map((p) => ({
       dimension: p.dimension,
-      value: p.value * CONVERSATION_SIGNAL_WEIGHT,
+      value: p.value,
       signalType: p.signalType,
     }));
 

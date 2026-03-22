@@ -5,6 +5,7 @@ import {
   useTransform,
   type PanInfo,
 } from 'framer-motion';
+import { Loader2 } from 'lucide-react';
 import { SwipeCard } from './SwipeCard';
 import { SwipeFeedback } from './SwipeFeedback';
 import type { SwipeQueueItem } from '@/stores/types';
@@ -14,6 +15,7 @@ type SwipeDirection = 'left' | 'right' | 'up';
 interface SwipeStackProps {
   items: SwipeQueueItem[];
   onSwipe: (item: SwipeQueueItem, direction: SwipeDirection, durationMs: number) => void;
+  isGenerating?: boolean;
 }
 
 const SWIPE_X_THRESHOLD = 150;
@@ -22,7 +24,7 @@ const VELOCITY_THRESHOLD = 500;
 const MAX_ROTATION = 15;
 const VISIBLE_CARDS = 3;
 
-export function SwipeStack({ items, onSwipe }: SwipeStackProps) {
+export function SwipeStack({ items, onSwipe, isGenerating = false }: SwipeStackProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [feedbackDirection, setFeedbackDirection] = useState<'left' | 'right' | 'up' | null>(null);
   const dragStartTime = useRef<number>(0);
@@ -94,10 +96,19 @@ export function SwipeStack({ items, onSwipe }: SwipeStackProps) {
 
   if (visibleItems.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <p className="text-sm text-muted-foreground">
-          No more designs to swipe. Check back soon!
-        </p>
+      <div className="flex h-full flex-col items-center justify-center gap-3">
+        {isGenerating ? (
+          <>
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="text-sm text-muted-foreground">
+              Generating designs based on your taste...
+            </p>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            No more designs to swipe. Check back soon!
+          </p>
+        )}
       </div>
     );
   }

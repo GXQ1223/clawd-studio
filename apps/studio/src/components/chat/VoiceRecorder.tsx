@@ -1,20 +1,26 @@
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, X, Loader2 } from 'lucide-react';
+import { Mic, MicOff, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { useUIStore } from '@/stores';
+import { toast } from 'sonner';
 
 interface VoiceRecorderProps {
   onTranscription: (text: string) => void;
+  onInterimResult?: (text: string) => void;
+  onRecordingChange?: (recording: boolean) => void;
   disabled?: boolean;
 }
 
-export function VoiceRecorder({ onTranscription, disabled = false }: VoiceRecorderProps) {
+export function VoiceRecorder({
+  onTranscription,
+  onInterimResult,
+  onRecordingChange,
+  disabled = false,
+}: VoiceRecorderProps) {
   const setVoiceRecording = useUIStore((s) => s.setVoiceRecording);
-  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isHoldingRef = useRef(false);
 
   const handleTranscription = useCallback(
     (text: string) => {
@@ -26,53 +32,40 @@ export function VoiceRecorder({ onTranscription, disabled = false }: VoiceRecord
   const handleError = useCallback(
     (error: string) => {
       console.error('[VoiceRecorder]', error);
+      toast.error(error);
       setVoiceRecording(false);
+      onRecordingChange?.(false);
     },
-    [setVoiceRecording],
+    [setVoiceRecording, onRecordingChange],
   );
 
   const { isRecording, isTranscribing, audioLevel, startRecording, stopRecording, cancelRecording } =
     useVoiceInput({
       onTranscription: handleTranscription,
+      onInterimResult,
       onError: handleError,
     });
 
-  const handlePointerDown = useCallback(() => {
+  // Click to toggle recording
+  const handleClick = useCallback(() => {
     if (disabled || isTranscribing) return;
-    isHoldingRef.current = true;
-
-    // Start recording after a short delay to distinguish tap from hold
-    holdTimerRef.current = setTimeout(() => {
-      if (isHoldingRef.current) {
-        setVoiceRecording(true);
-        startRecording();
-      }
-    }, 150);
-  }, [disabled, isTranscribing, startRecording, setVoiceRecording]);
-
-  const handlePointerUp = useCallback(() => {
-    isHoldingRef.current = false;
-
-    if (holdTimerRef.current !== null) {
-      clearTimeout(holdTimerRef.current);
-      holdTimerRef.current = null;
-    }
 
     if (isRecording) {
       setVoiceRecording(false);
+      onRecordingChange?.(false);
       stopRecording();
+    } else {
+      setVoiceRecording(true);
+      onRecordingChange?.(true);
+      startRecording();
     }
-  }, [isRecording, stopRecording, setVoiceRecording]);
+  }, [disabled, isTranscribing, isRecording, startRecording, stopRecording, setVoiceRecording, onRecordingChange]);
 
   const handleCancel = useCallback(() => {
-    isHoldingRef.current = false;
-    if (holdTimerRef.current !== null) {
-      clearTimeout(holdTimerRef.current);
-      holdTimerRef.current = null;
-    }
     setVoiceRecording(false);
+    onRecordingChange?.(false);
     cancelRecording();
-  }, [cancelRecording, setVoiceRecording]);
+  }, [cancelRecording, setVoiceRecording, onRecordingChange]);
 
   // Generate waveform bars from audio level
   const barCount = 5;
@@ -127,7 +120,7 @@ export function VoiceRecorder({ onTranscription, disabled = false }: VoiceRecord
                 className="ml-1 rounded-full p-0.5 hover:bg-destructive/20"
                 aria-label="Cancel recording"
               >
-                <X className="h-3 w-3 text-destructive" />
+                <MicOff className="h-3 w-3 text-destructive" />
               </button>
             </div>
           </motion.div>
@@ -139,16 +132,14 @@ export function VoiceRecorder({ onTranscription, disabled = false }: VoiceRecord
         variant="ghost"
         size="icon"
         disabled={disabled}
-        onPointerDown={handlePointerDown}
-        onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
+        onClick={handleClick}
         className={cn(
-          'shrink-0 touch-none select-none',
+          'shrink-0',
           isRecording
             ? 'text-destructive hover:text-destructive'
             : 'text-primary hover:text-primary/80',
         )}
-        aria-label={isRecording ? 'Release to send voice message' : 'Hold to record voice message'}
+        aria-label={isRecording ? 'Click to stop recording' : 'Click to start recording'}
       >
         <motion.div
           animate={

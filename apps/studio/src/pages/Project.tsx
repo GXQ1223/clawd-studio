@@ -6,6 +6,8 @@ import { ChatInput } from '@/components/chat/ChatInput';
 import { EditorCanvas } from '@/components/editor/EditorCanvas';
 import { SkillManager } from '@/components/layout/SkillManager';
 import { MoodBoard } from '@/components/workspace/MoodBoard';
+import { LikedDesigns } from '@/components/workspace/LikedDesigns';
+import { exportMoodBoardPDF } from '@/lib/pdf-export';
 import { CategoryProgress } from '@/components/gamification/CategoryProgress';
 import { BadgeDisplay } from '@/components/gamification/BadgeDisplay';
 import { Button } from '@/components/ui/button';
@@ -146,6 +148,8 @@ export default function Project() {
     activeCategory,
   });
 
+  const swipeCount = usePreferenceStore((s) => s.swipeCount);
+
   // Initialize designer agent
   const { sendMessage } = useDesignerAgent({
     projectId: projectId ?? '',
@@ -154,6 +158,7 @@ export default function Project() {
     registry,
     tasteProfile,
     activeCategory,
+    onboardingComplete: swipeCount > 0 || (tasteProfile?.confidence ?? 0) > 0.1,
   });
 
   const handleSend = useCallback(
@@ -429,6 +434,23 @@ export default function Project() {
           <MoodBoard
             projectId={projectId ?? ''}
             userId={user.id}
+          />
+        </div>
+      )}
+
+      {/* Liked Designs panel in sidebar area */}
+      {sidebarOpen && activeSidebarTab === 'liked' && user && (
+        <div className="relative w-72 shrink-0 border-l border-border bg-background">
+          <LikedDesigns
+            userId={user.id}
+            projectId={projectId ?? ''}
+            onExportMoodBoard={(designs) => {
+              exportMoodBoardPDF({
+                projectName: `Project ${projectId?.slice(0, 8) ?? ''}`,
+                designs,
+                tasteProfile: tasteProfile ?? undefined,
+              });
+            }}
           />
         </div>
       )}

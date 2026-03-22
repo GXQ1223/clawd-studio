@@ -85,6 +85,7 @@ export interface DesignerAgentOptions {
   accessToken: string;
   tasteProfile?: TasteProfile | null;
   activeCategory?: SwipeCategory | null;
+  onboardingComplete?: boolean;
   onProgress?: OnProgressCallback;
   persistence?: MessagePersistence;
 }
@@ -100,6 +101,20 @@ const SWIPE_TRIGGER_KEYWORDS = [
   'what do you have',
   'ready to swipe',
   'show designs',
+  'start the speed round',
+  'start speed round',
+  'speed round',
+  'start the challenge',
+  'start challenge',
+  'daily challenge',
+  'start the daily',
+  'begin challenge',
+  'begin the challenge',
+  'start style safari',
+  'start contrast day',
+  'start category deep dive',
+  "start designer's choice",
+  'start designers choice',
 ];
 
 const INTERVIEW_COMPLETE_THRESHOLD = 5;
@@ -122,6 +137,7 @@ export class DesignerAgent {
   private persistence: MessagePersistence | null;
   private isProcessing = false;
   private interviewQuestionCount = 0;
+  private onboardingComplete: boolean;
 
   constructor(options: DesignerAgentOptions) {
     this.registry = options.registry;
@@ -134,8 +150,60 @@ export class DesignerAgent {
     this.accessToken = options.accessToken;
     this.tasteProfile = options.tasteProfile ?? null;
     this.activeCategory = options.activeCategory ?? null;
+    this.onboardingComplete = options.onboardingComplete ?? false;
     this.onProgress = options.onProgress ?? null;
     this.persistence = options.persistence ?? null;
+  }
+
+  // ─── Start Session (proactive welcome for new users) ──────────────────────
+
+  async startSession(): Promise<AgentMessage[]> {
+    // Only greet new users who haven't been onboarded and have no messages yet
+    if (this.onboardingComplete || this.messages.length > 0) {
+      return [];
+    }
+
+    const messages: AgentMessage[] = [];
+
+    const welcomeMsg = this.createMessage(
+      'assistant',
+      "Welcome to Clawd Studio! I'm your design agent — I'll learn your taste and generate designs you'll love.\n\nLet's start with a few quick questions so I can understand your style. Feel free to use voice — it's the fastest way to share your vision.",
+      'text',
+    );
+    await this.addMessage(welcomeMsg);
+    messages.push(welcomeMsg);
+
+    // Trigger the first interview question
+    if (this.registry.hasTool('conduct_interview')) {
+      const context = this.buildContext();
+      const result = await this.registry.executeTool(
+        'conduct_interview',
+        {
+          userMessage: '__init__',
+          messageHistory: [],
+          tasteProfile: this.tasteProfile,
+        },
+        context,
+      );
+
+      if (result.success && result.messages) {
+        for (const msg of result.messages) {
+          const assistantMsg = this.createMessage(
+            msg.role,
+            msg.content,
+            msg.messageType ?? 'text',
+          );
+          await this.addMessage(assistantMsg);
+          messages.push(assistantMsg);
+        }
+      }
+    }
+
+    return messages;
+  }
+
+  setOnboardingComplete(value: boolean): void {
+    this.onboardingComplete = value;
   }
 
   // ─── Context ────────────────────────────────────────────────────────────
@@ -301,9 +369,13 @@ export class DesignerAgent {
       if (this.shouldEnterSwipeMode(content)) {
         this.emitProgress({ type: 'swipe_mode_entered' });
 
+        const responseText = this.isChallengeTriggered(content)
+          ? "⚡ Let's go! The clock starts on your first swipe. Trust your gut — swipe right on designs you love, left to skip. Good luck!"
+          : "Great! Let me pull up some designs for you. Swipe right on ones you love, left to skip. Swipe up to save your favorites!";
+
         const swipeMessage = this.createMessage(
           'assistant',
-          "Great! Let me pull up some designs for you. Swipe right on ones you love, left to skip. Swipe up to save your favorites!",
+          responseText,
           'text'
         );
         await this.addMessage(swipeMessage);
@@ -311,7 +383,45 @@ export class DesignerAgent {
         return responseMessages;
       }
 
-      // Extract preferences from conversation if preference engine is available
+      // ─── PRIMARY PATH: Interview for non-onboarded users ────────────────
+      // When the user hasn't completed onboarding, the interview is the main
+      // experience — not a fallback. This ensures every new user gets guided.
+      if (!this.onboardingComplete && this.registry.hasTool('conduct_interview')) {
+        const interviewResult = await this.registry.executeTool(
+          'conduct_interview',
+          {
+            userMessage: content,
+            messageHistory: this.messages.map((m) => ({
+              role: m.role,
+              content: m.content,
+            })),
+            tasteProfile: this.tasteProfile,
+          },
+          context
+        );
+
+        if (interviewResult.success && interviewResult.messages) {
+          for (const msg of interviewResult.messages) {
+            const assistantMsg = this.createMessage(
+              msg.role,
+              msg.content,
+              msg.messageType ?? 'text'
+            );
+            await this.addMessage(assistantMsg);
+            responseMessages.push(assistantMsg);
+          }
+        }
+
+        // If interview says onboarding is complete, transition to swipe mode
+        if (interviewResult.data && (interviewResult.data as Record<string, unknown>)['shouldEnterSwipeMode']) {
+          this.onboardingComplete = true;
+          this.emitProgress({ type: 'swipe_mode_entered' });
+        }
+
+        return responseMessages;
+      }
+
+      // ─── POST-ONBOARDING PATH: Extract preferences + respond ────────────
       if (this.registry.hasTool('extract_preferences')) {
         const extractResult = await this.registry.executeTool(
           'extract_preferences',
@@ -338,50 +448,30 @@ export class DesignerAgent {
         this.interviewQuestionCount = userMessages.length;
       }
 
-      // If interview is at threshold and no response yet, suggest swiping
-      if (
-        this.interviewQuestionCount >= INTERVIEW_COMPLETE_THRESHOLD &&
-        responseMessages.length === 0 &&
-        this.tasteProfile !== null &&
-        (this.tasteProfile.confidence ?? 0) > 0
-      ) {
-        const transitionMsg = this.createMessage(
-          'assistant',
-          "I'm getting a good sense of your style! Ready to see some designs? I'll show you options to swipe through — it's the fastest way to fine-tune your preferences.",
-          'text'
+      // If no skill-generated responses, use conversation agent
+      if (responseMessages.length === 0 && this.registry.hasTool('conduct_interview')) {
+        const interviewResult = await this.registry.executeTool(
+          'conduct_interview',
+          {
+            userMessage: content,
+            messageHistory: this.messages.map((m) => ({
+              role: m.role,
+              content: m.content,
+            })),
+            tasteProfile: this.tasteProfile,
+          },
+          context
         );
-        await this.addMessage(transitionMsg);
-        responseMessages.push(transitionMsg);
-        this.emitProgress({ type: 'swipe_mode_entered' });
-      }
 
-      // If no skill-generated responses, provide a default acknowledgement
-      if (responseMessages.length === 0) {
-        // Try the conversation agent tool
-        if (this.registry.hasTool('conduct_interview')) {
-          const interviewResult = await this.registry.executeTool(
-            'conduct_interview',
-            {
-              userMessage: content,
-              messageHistory: this.messages.map((m) => ({
-                role: m.role,
-                content: m.content,
-              })),
-              tasteProfile: this.tasteProfile,
-            },
-            context
-          );
-
-          if (interviewResult.success && interviewResult.messages) {
-            for (const msg of interviewResult.messages) {
-              const assistantMsg = this.createMessage(
-                msg.role,
-                msg.content,
-                msg.messageType ?? 'text'
-              );
-              await this.addMessage(assistantMsg);
-              responseMessages.push(assistantMsg);
-            }
+        if (interviewResult.success && interviewResult.messages) {
+          for (const msg of interviewResult.messages) {
+            const assistantMsg = this.createMessage(
+              msg.role,
+              msg.content,
+              msg.messageType ?? 'text'
+            );
+            await this.addMessage(assistantMsg);
+            responseMessages.push(assistantMsg);
           }
         }
       }
@@ -421,6 +511,16 @@ export class DesignerAgent {
   private shouldEnterSwipeMode(message: string): boolean {
     const lower = message.toLowerCase().trim();
     return SWIPE_TRIGGER_KEYWORDS.some((keyword) => lower.includes(keyword));
+  }
+
+  private isChallengeTriggered(message: string): boolean {
+    const lower = message.toLowerCase().trim();
+    const challengeKeywords = [
+      'speed round', 'challenge', 'style safari',
+      'contrast day', 'category deep dive', "designer's choice",
+      'designers choice', 'daily challenge',
+    ];
+    return challengeKeywords.some((keyword) => lower.includes(keyword));
   }
 
   onSwipeModeExited(): void {

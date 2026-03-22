@@ -1,9 +1,11 @@
 import { memo } from 'react'
 import { motion } from 'framer-motion'
 import { Mic, ImageIcon } from 'lucide-react'
+import Markdown from 'react-markdown'
 import type { AgentMessage } from '@/stores/types'
 import { cn } from '@/lib/utils'
 import { WeeklyReport } from '@/components/gamification/WeeklyReport'
+import { TasteEvolutionMessage, type TasteEvolutionData } from './TasteEvolutionMessage'
 
 interface MessageBubbleProps {
   message: AgentMessage
@@ -36,6 +38,32 @@ function MessageBubbleInner({ message }: MessageBubbleProps) {
   const isImage = messageType === 'image'
   const imageUrl = metadata?.imageUrl as string | undefined
   const metadataType = (metadata?.type as string) ?? ''
+
+  // Taste evolution — render radar chart diff after swipe sessions
+  if (messageType === 'swipe_summary' && metadata?.tasteEvolution) {
+    const evolutionData = metadata.tasteEvolution as TasteEvolutionData
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="py-1"
+      >
+        {/* Standard summary text */}
+        <div className="flex justify-start px-4 py-1">
+          <div className="max-w-[80%] rounded-2xl border border-border bg-card px-4 py-2.5 text-sm leading-relaxed text-card-foreground">
+            <div className="prose prose-sm prose-invert max-w-none [&>p]:m-0 [&>p]:whitespace-pre-wrap">
+              <Markdown>{content}</Markdown>
+            </div>
+          </div>
+        </div>
+        {/* Taste evolution card */}
+        <TasteEvolutionMessage data={evolutionData} />
+        <p className="mt-1 px-4 text-[10px] text-muted-foreground">
+          {formatTime(createdAt)}
+        </p>
+      </motion.div>
+    )
+  }
 
   // Weekly report — render rich component instead of plain text
   if (metadataType === 'weekly_report' && metadata?.report_data) {
@@ -89,7 +117,9 @@ function MessageBubbleInner({ message }: MessageBubbleProps) {
             />
           </div>
         )}
-        <p className="whitespace-pre-wrap">{content}</p>
+        <div className="prose prose-sm prose-invert max-w-none [&>p]:m-0 [&>p]:whitespace-pre-wrap">
+          <Markdown>{content}</Markdown>
+        </div>
         <p
           className={cn(
             'mt-1 text-[10px]',

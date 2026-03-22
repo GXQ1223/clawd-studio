@@ -13,7 +13,19 @@ const SIGNAL_TYPE_TO_PROFILE_KEY: Record<SignalType, keyof TasteProfile> = {
   furniture: 'furniture_preferences',
 };
 
-// ─── EMA Update ─────────────────────────────────────────────────────────────
+// ─── Adaptive EMA Decay ─────────────────────────────────────────────────────
+// Early signals should move the profile aggressively so users see visible change
+// after just a few swipes/interview answers. As more data accumulates, slow down.
+
+const EARLY_EMA_DECAY = 0.7;   // signals < 20: new signal contributes 30%
+const MID_EMA_DECAY = 0.85;    // signals 20-50: new signal contributes 15%
+// EMA_DECAY (0.95) used for signals > 50: new signal contributes 5%
+
+export function getAdaptiveDecay(signalCount: number): number {
+  if (signalCount < 20) return EARLY_EMA_DECAY;
+  if (signalCount < 50) return MID_EMA_DECAY;
+  return EMA_DECAY;
+}
 
 export function emaUpdate(
   currentValue: number,
@@ -31,6 +43,8 @@ export function recomputeTasteProfile(
 ): TasteProfile {
   const profile = structuredClone(currentProfile);
 
+  const decay = getAdaptiveDecay(signals.length);
+
   for (const signal of signals) {
     const profileKey = SIGNAL_TYPE_TO_PROFILE_KEY[signal.signalType];
     if (!profileKey) continue;
@@ -39,7 +53,7 @@ export function recomputeTasteProfile(
     const currentValue = preferences[signal.dimension] ?? 0;
     const weightedSignal = signal.value * signal.weight * SOURCE_WEIGHTS[signal.source];
 
-    preferences[signal.dimension] = emaUpdate(currentValue, weightedSignal);
+    preferences[signal.dimension] = emaUpdate(currentValue, weightedSignal, decay);
   }
 
   // Recompute per-category confidence
@@ -58,9 +72,11 @@ export function recomputeTasteProfile(
   }
 
   // Recompute overall confidence
+  // Denominator of 30 means users reach meaningful confidence faster:
+  // 15 signals → 50% raw, 30 signals → 100% raw (before consistency)
   const totalSignals = signals.length;
   const consistencyFactor = computeConsistencyFactor(profile);
-  profile.confidence = Math.min(1.0, (totalSignals / 100)) * consistencyFactor;
+  profile.confidence = Math.min(1.0, (totalSignals / 30)) * consistencyFactor;
 
   return profile;
 }

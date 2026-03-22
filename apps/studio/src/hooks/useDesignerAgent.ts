@@ -24,6 +24,7 @@ interface UseDesignerAgentOptions {
   registry: SkillRegistry | null;
   tasteProfile: TasteProfile | null;
   activeCategory: SwipeCategory | null;
+  onboardingComplete?: boolean;
 }
 
 interface UseDesignerAgentReturn {
@@ -45,7 +46,7 @@ function mapAgentMessageToStore(msg: AgentMessage): import('@/stores/types').Age
 }
 
 export function useDesignerAgent(options: UseDesignerAgentOptions): UseDesignerAgentReturn {
-  const { projectId, sessionId, projectType, registry, tasteProfile, activeCategory } = options;
+  const { projectId, sessionId, projectType, registry, tasteProfile, activeCategory, onboardingComplete } = options;
   const { user, session } = useAuth();
   const {
     messages,
@@ -147,11 +148,17 @@ export function useDesignerAgent(options: UseDesignerAgentOptions): UseDesignerA
       accessToken: session?.access_token ?? '',
       tasteProfile,
       activeCategory,
+      onboardingComplete,
       onProgress,
       persistence,
     });
 
     agentRef.current = newAgent;
+
+    // Auto-start interview for new users
+    newAgent.startSession().catch((err) => {
+      console.error('Failed to start session:', err);
+    });
   }, [
     user?.id,
     session?.access_token,
@@ -161,6 +168,7 @@ export function useDesignerAgent(options: UseDesignerAgentOptions): UseDesignerA
     registry,
     tasteProfile,
     activeCategory,
+    onboardingComplete,
     onProgress,
     persistence,
   ]);

@@ -13,6 +13,8 @@ export interface DailyChallenge {
   type: ChallengeType;
   title: string;
   description: string;
+  /** One-line explanation of what the user will learn from this session */
+  purpose: string;
   icon: string;
   targetSwipes: number;
   category: SwipeCategory | null;
@@ -32,7 +34,8 @@ const CHALLENGE_TEMPLATES: DailyChallenge[] = [
   {
     type: 'style_safari',
     title: 'Style Safari',
-    description: 'Explore designs across 3 different categories today. Broaden your horizons!',
+    description: 'Swipe across renders, layouts, and materials to help us learn which design categories resonate most with you.',
+    purpose: 'Helps us understand your taste across different design dimensions',
     icon: '🦁',
     targetSwipes: 15,
     category: null,
@@ -46,7 +49,8 @@ const CHALLENGE_TEMPLATES: DailyChallenge[] = [
   {
     type: 'speed_round',
     title: 'Speed Round',
-    description: 'Trust your gut! Swipe through 10 designs in under 2 minutes.',
+    description: 'Quick-fire swipes to capture your instinctive reactions — your gut feelings reveal your true aesthetic preferences.',
+    purpose: 'Captures your instinctive design preferences before you overthink',
     icon: '⚡',
     targetSwipes: 10,
     category: null,
@@ -60,7 +64,8 @@ const CHALLENGE_TEMPLATES: DailyChallenge[] = [
   {
     type: 'contrast_day',
     title: 'Contrast Day',
-    description: 'Alternate between liking and passing — discover what defines your boundaries.',
+    description: 'By alternating between designs you love and ones you pass on, we pinpoint exactly where your style boundaries are.',
+    purpose: 'Sharpens the boundary between what you love and what you don\'t',
     icon: '🎭',
     targetSwipes: 10,
     category: null,
@@ -74,7 +79,8 @@ const CHALLENGE_TEMPLATES: DailyChallenge[] = [
   {
     type: 'designers_choice',
     title: "Designer's Choice",
-    description: 'Curate your top 5 — swipe right on exactly 5 designs you love.',
+    description: 'Pick your top 5 favorites out of 20 designs — being selective teaches us what truly stands out to you.',
+    purpose: 'Identifies the designs that truly stand out to you',
     icon: '✨',
     targetSwipes: 20,
     category: null,
@@ -88,7 +94,8 @@ const CHALLENGE_TEMPLATES: DailyChallenge[] = [
   {
     type: 'category_deep_dive',
     title: 'Category Deep Dive',
-    description: 'Focus on a single category — 10 swipes to refine your taste.',
+    description: 'Focus on a single design category to build a detailed picture of your preferences in that area.',
+    purpose: 'Deepens your taste profile in one specific area',
     icon: '🔍',
     targetSwipes: 10,
     category: 'rendering',
@@ -145,7 +152,8 @@ export function getDailyChallengeForDate(
         specificCategory: category,
       };
       const label = category.replace(/_/g, ' ');
-      challenge.description = `Focus on ${label} — 10 swipes to refine your taste in this category.`;
+      challenge.description = `Focus on ${label} to build a detailed picture of your preferences in this area.`;
+      challenge.purpose = `Deepens your taste profile specifically for ${label}`;
     }
   }
 
@@ -256,5 +264,5 @@ export function formatChallengeCompletionMessage(challenge: DailyChallenge): str
  * Format a challenge announcement message for the chat.
  */
 export function formatChallengeAnnouncement(challenge: DailyChallenge): string {
-  return `${challenge.icon} **Today's Challenge: ${challenge.title}**\n\n${challenge.description}\n\nGoal: ${challenge.targetSwipes} swipes. Ready?`;
+  return `${challenge.icon} **Today's Challenge: ${challenge.title}**\n\n${challenge.description}\n\n**Why:** ${challenge.purpose}.\n\nGoal: ${challenge.targetSwipes} swipes. Ready?`;
 }

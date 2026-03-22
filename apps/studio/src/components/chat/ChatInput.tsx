@@ -13,6 +13,9 @@ interface ChatInputProps {
 
 export function ChatInput({ onSend, onImageUpload, disabled = false, isUploading = false }: ChatInputProps) {
   const [value, setValue] = useState('')
+  const [isVoiceActive, setIsVoiceActive] = useState(false)
+  const [interimText, setInterimText] = useState('')
+  const textBeforeVoiceRef = useRef('')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleSubmit = useCallback(
@@ -20,18 +23,43 @@ export function ChatInput({ onSend, onImageUpload, disabled = false, isUploading
       e?.preventDefault()
       const trimmed = value.trim()
       if (!trimmed || disabled) return
-      onSend(trimmed, 'text')
+      onSend(trimmed, isVoiceActive ? 'voice' : 'text')
       setValue('')
+      setInterimText('')
     },
-    [value, disabled, onSend]
+    [value, disabled, onSend, isVoiceActive]
   )
 
   const handleVoiceTranscription = useCallback(
     (text: string) => {
       if (!text.trim() || disabled) return
-      onSend(text.trim(), 'voice')
+      // Replace the interim text with the final transcription
+      const prefix = textBeforeVoiceRef.current
+      setValue(prefix ? `${prefix} ${text.trim()}` : text.trim())
+      setInterimText('')
     },
-    [disabled, onSend]
+    [disabled]
+  )
+
+  const handleInterimResult = useCallback(
+    (text: string) => {
+      setInterimText(text)
+    },
+    []
+  )
+
+  const handleRecordingChange = useCallback(
+    (recording: boolean) => {
+      setIsVoiceActive(recording)
+      if (recording) {
+        // Remember any text that was already in the box before recording started
+        textBeforeVoiceRef.current = value
+        setInterimText('')
+      } else {
+        setInterimText('')
+      }
+    },
+    [value]
   )
 
   const handleKeyDown = useCallback(
@@ -69,6 +97,15 @@ export function ChatInput({ onSend, onImageUpload, disabled = false, isUploading
     [onImageUpload]
   )
 
+  // Show interim text while recording, or the committed value
+  const displayValue = isVoiceActive && interimText
+    ? (textBeforeVoiceRef.current ? `${textBeforeVoiceRef.current} ${interimText}` : interimText)
+    : value
+
+  const placeholder = isVoiceActive
+    ? 'Listening...'
+    : 'Describe your dream space...'
+
   return (
     <div className="border-t border-border bg-background px-4 pb-4 pt-3">
       <form
@@ -100,22 +137,28 @@ export function ChatInput({ onSend, onImageUpload, disabled = false, isUploading
 
         <div className="relative flex-1">
           <textarea
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
+            value={displayValue}
+            onChange={(e) => {
+              if (!isVoiceActive) {
+                setValue(e.target.value)
+              }
+            }}
             onKeyDown={handleKeyDown}
-            placeholder="Describe your dream space..."
+            placeholder={placeholder}
             disabled={disabled}
+            readOnly={isVoiceActive}
             rows={1}
             className={cn(
               'w-full resize-none rounded-xl border border-border bg-card px-4 py-3 pr-12 text-sm text-foreground',
               'placeholder:text-muted-foreground',
               'focus:outline-none focus:ring-2 focus:ring-ring',
               'disabled:cursor-not-allowed disabled:opacity-50',
-              'max-h-32 min-h-[44px]'
+              'max-h-32 min-h-[44px]',
+              isVoiceActive && 'border-destructive/50 bg-destructive/5'
             )}
             style={{
               height: 'auto',
-              overflow: value.split('\n').length > 3 ? 'auto' : 'hidden',
+              overflow: displayValue.split('\n').length > 3 ? 'auto' : 'hidden',
             }}
             ref={(el) => {
               if (el) {
@@ -128,13 +171,15 @@ export function ChatInput({ onSend, onImageUpload, disabled = false, isUploading
 
         <VoiceRecorder
           onTranscription={handleVoiceTranscription}
+          onInterimResult={handleInterimResult}
+          onRecordingChange={handleRecordingChange}
           disabled={disabled}
         />
 
         <Button
           type="submit"
           size="icon"
-          disabled={disabled || !value.trim()}
+          disabled={disabled || !displayValue.trim()}
           className="shrink-0"
           aria-label="Send message"
         >

@@ -385,7 +385,7 @@ describe('ConversationAgentSkill', () => {
       expect(messageContent).toContain('🎙️');
     });
 
-    it('applies 2x weight to conversation signals', async () => {
+    it('emits raw signal values (2x weight applied by preference engine)', async () => {
       await skill.executeTool(
         'conduct_interview',
         { userMessage: 'I love minimalist design' },
@@ -394,10 +394,12 @@ describe('ConversationAgentSkill', () => {
 
       expect(emitter.emitConversationSignal).toHaveBeenCalled();
       const call = emitter.emitConversationSignal.mock.calls[0][0] as ConversationSignalPayload;
-      // Signals should be multiplied by CONVERSATION_SIGNAL_WEIGHT (2.0)
+      // Signals should be raw values — 2x weight is applied in profile-computation.ts
+      // via SOURCE_WEIGHTS.conversation, not here (avoids double-weighting)
       const signal = call.signals.find((s) => s.dimension === 'minimalist');
       expect(signal).toBeDefined();
-      expect(Math.abs(signal!.value)).toBeGreaterThan(1.0); // 0.7 * 2.0 = 1.4
+      expect(Math.abs(signal!.value)).toBeGreaterThan(0);
+      expect(Math.abs(signal!.value)).toBeLessThanOrEqual(1.0);
     });
   });
 

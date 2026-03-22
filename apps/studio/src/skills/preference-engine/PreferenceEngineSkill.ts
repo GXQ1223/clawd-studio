@@ -428,6 +428,26 @@ export class PreferenceEngineSkill implements SkillPlugin {
 
     const signals = extractConversationSignals(payload);
     await this.adapter.writeSignals(payload.userId, null, signals);
+
+    // Immediately recompute taste profile so interview responses are reflected
+    // in the UI in real time — users see their radar chart move as they talk
+    const currentProfile = await this.adapter.getTasteProfile(payload.userId);
+    if (currentProfile) {
+      const allSignals = await this.adapter.getSignals(payload.userId);
+      const previousConfidence = currentProfile.confidence;
+      const updatedProfile = applySignalsToProfile(currentProfile, allSignals);
+
+      await this.adapter.updateTasteProfile(payload.userId, updatedProfile);
+
+      if (this.eventEmitter) {
+        await this.eventEmitter.emitTasteProfileUpdated(
+          payload.userId,
+          updatedProfile,
+          previousConfidence,
+          updatedProfile.confidence,
+        );
+      }
+    }
   }
 }
 

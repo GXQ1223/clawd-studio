@@ -3,6 +3,7 @@ import { AuthProvider } from '@/components/auth/AuthProvider'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { Toaster } from '@/components/ui/sonner'
 import Auth from '@/pages/Auth'
 import Index from '@/pages/Index'
 import Project from '@/pages/Project'
@@ -11,6 +12,7 @@ function App() {
   return (
     <AuthProvider>
       <TooltipProvider>
+        <Toaster position="top-center" />
         <BrowserRouter>
           <Routes>
             <Route path="/auth" element={<Auth />} />

@@ -7,7 +7,10 @@
     "build": "pnpm --filter studio build",
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "supabase:push": "supabase db push",
+    "supabase:deploy-all": "supabase functions deploy generate-render && supabase functions deploy update-taste-profile && supabase functions deploy analyze-brief && supabase functions deploy transcribe-voice && supabase functions deploy analyze-reference-image && supabase functions deploy meshy-image-to-3d && supabase functions deploy meshy-poll-task && supabase functions deploy generate-swipe-batch --no-verify-jwt && supabase functions deploy cron-swipe-queue --no-verify-jwt && supabase functions deploy cron-check-in --no-verify-jwt && supabase functions deploy cron-streak-reminder --no-verify-jwt && supabase functions deploy generate-weekly-report --no-verify-jwt",
+    "supabase:secrets": "supabase secrets list"
   },
   "engines": {
     "node": ">=18",

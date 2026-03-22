@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, act, waitFor } from '@testing-library/react';
 import { SkillEventBus } from '@clawd/agent-core';
 
 // Mock supabase
@@ -52,6 +52,18 @@ vi.mock('@/hooks/useStreak', () => ({
   }),
 }));
 
+// Mock useDailyChallenge
+vi.mock('@/hooks/useDailyChallenge', () => ({
+  useDailyChallenge: () => ({
+    challenge: null,
+    progress: null,
+    isCompleted: false,
+    announcementShown: true,
+    showAnnouncement: vi.fn(),
+    recordChallengeSwipe: vi.fn(),
+  }),
+}));
+
 import { usePreferenceStore } from '../../src/stores/usePreferenceStore';
 import { useAgentStore } from '../../src/stores/useAgentStore';
 import { useUIStore } from '../../src/stores/useUIStore';
@@ -94,11 +106,14 @@ describe('useSwipe hook', () => {
     expect(typeof result.current.endSession).toBe('function');
   });
 
-  it('starts with not loading queue', () => {
+  it('resolves loading state after queue loads', async () => {
     const { result } = renderHook(() =>
       useSwipe({ projectId: 'p1', sessionId: 's1', eventBus }),
     );
-    expect(result.current.isLoadingQueue).toBe(false);
+    // Queue auto-loads on mount; wait for it to resolve
+    await waitFor(() => {
+      expect(result.current.isLoadingQueue).toBe(false);
+    });
   });
 
   it('handleSwipe records swipe in store', () => {

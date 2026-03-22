@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Target, Check } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
@@ -14,8 +14,11 @@ export function DailyChallengeBanner() {
   } = useDailyChallenge();
 
   // Show announcement on first render if not shown yet
+  // Use a ref to prevent double-fire in React Strict Mode
+  const announcedRef = useRef(false);
   useEffect(() => {
-    if (!announcementShown && challenge) {
+    if (!announcementShown && challenge && !announcedRef.current) {
+      announcedRef.current = true;
       showAnnouncement();
     }
   }, [announcementShown, challenge, showAnnouncement]);
@@ -61,6 +64,10 @@ export function DailyChallengeBanner() {
                   <span className="text-xs text-green-400">Complete!</span>
                 )}
               </div>
+
+              <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground">
+                {challenge.purpose}
+              </p>
 
               <div className="mt-1 flex items-center gap-2">
                 <Progress

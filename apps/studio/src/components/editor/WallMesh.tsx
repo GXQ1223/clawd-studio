@@ -66,11 +66,7 @@ export function WallMesh({ wall, openings, isSelected, renderMode, onClick }: Wa
 
     return {
       position: new THREE.Vector3(wall.start[0], wall.start[1], wall.start[2]),
-      rotation: new THREE.Euler(
-        -Math.PI / 2,
-        0,
-        -angle,
-      ),
+      rotation: new THREE.Euler(0, -angle, 0),
     };
   }, [wall]);
 

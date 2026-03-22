@@ -43,7 +43,7 @@ export function SwipeInline({ projectId, sessionId, eventBus }: SwipeInlineProps
   const tasteProfile = usePreferenceStore((s) => s.tasteProfile);
   const addMessage = useAgentStore((s) => s.addMessage);
 
-  const { handleSwipe, endSession } = useSwipe({
+  const { handleSwipe, endSession, isGenerating } = useSwipe({
     projectId,
     sessionId,
     eventBus,
@@ -170,7 +170,7 @@ export function SwipeInline({ projectId, sessionId, eventBus }: SwipeInlineProps
 
       {/* Swipe area — fills most of the screen */}
       <div className="relative mx-auto w-full max-w-md" style={{ aspectRatio: '3/4' }}>
-        <SwipeStack items={filteredQueue} onSwipe={onSwipe} />
+        <SwipeStack items={filteredQueue} onSwipe={onSwipe} isGenerating={isGenerating} />
       </div>
 
       {/* Bottom spacer for hints */}
