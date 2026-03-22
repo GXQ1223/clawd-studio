@@ -207,7 +207,7 @@
       "phase": 4,
       "title": "Build the inline swipe card stack embedded in chat",
       "description": "Create SwipeInline component — renders a swipe card stack INSIDE the chat flow (not a separate page). When the agent triggers swipe mode, the SwipeInline component expands within the chat to fill most of the screen. Create SwipeStack using Framer Motion: stack of 3 visible cards, top card draggable. Swipe right (velocity > 500 or x > 150) = like (green flash). Swipe left = reject (red flash). Swipe up = 'Love it — save to project' (gold flash). Card rotation during drag. Spring physics (stiffness: 300, damping: 30). Create SwipeCard component — full-width design image, style tags at bottom, category label at top. Create SwipeFeedback — colored flash overlay. Create 'Back to chat' button/gesture to collapse swipe mode. Wire useUIStore.swipeMode to toggle between chat and swipe views.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "2.5 days",
       "dependencies": ["2.1", "1.4"],

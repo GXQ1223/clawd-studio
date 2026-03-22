@@ -1,0 +1,68 @@
+import { memo } from 'react';
+import { Badge } from '@/components/ui/badge';
+import type { SwipeQueueItem } from '@/stores/types';
+
+interface SwipeCardProps {
+  item: SwipeQueueItem;
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
+  rendering: 'Rendering',
+  floor_layout: 'Floor Layout',
+  color_palette: 'Color Palette',
+  axonometric: 'Axonometric',
+  '3d_model': '3D Model',
+  movement_flow: 'Movement Flow',
+  material: 'Material',
+  furniture: 'Furniture',
+};
+
+function SwipeCardInner({ item }: SwipeCardProps) {
+  const categoryLabel = CATEGORY_LABELS[item.category] ?? item.category;
+
+  return (
+    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-card border border-border">
+      {/* Category label */}
+      <div className="absolute left-3 top-3 z-10">
+        <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm text-xs font-medium">
+          {categoryLabel}
+        </Badge>
+      </div>
+
+      {/* Perfect match indicator */}
+      {item.isPerfectMatch && (
+        <div className="absolute right-3 top-3 z-10">
+          <Badge className="bg-yellow-500/90 text-black text-xs font-bold backdrop-blur-sm">
+            Perfect Match
+          </Badge>
+        </div>
+      )}
+
+      {/* Design image */}
+      <div className="flex-1 overflow-hidden">
+        <img
+          src={item.imageUrl}
+          alt={item.prompt}
+          className="h-full w-full object-cover"
+          draggable={false}
+        />
+      </div>
+
+      {/* Style tags at bottom */}
+      {item.styleTags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 border-t border-border bg-background/80 px-3 py-2.5 backdrop-blur-sm">
+          {item.styleTags.slice(0, 5).map((tag) => (
+            <span
+              key={tag}
+              className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export const SwipeCard = memo(SwipeCardInner);
