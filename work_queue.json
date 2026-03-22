@@ -249,7 +249,7 @@
       "phase": 4,
       "title": "Wire swipe recording and preference signal flow",
       "description": "Create useSwipe.ts hook — manages swipe queue loading from swipe_queue table (filtered by unlocked categories), records swipe events to swipe_events table with direction, swipe_duration_ms, category, and interaction_data. Calls preference-engine skill's onSwipeRecorded hook. Advances to next card. Triggers taste profile recomputation after every 5 swipes. Auto-refreshes queue when below 5 pending items. After a swipe session ends, agent posts a summary message in chat.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "1.5 days",
       "dependencies": ["4.1", "5.1", "1.3"],

@@ -5,8 +5,15 @@ import { SwipeInline } from '@/components/swipe/SwipeInline'
 import { useAgentStore } from '@/stores/useAgentStore'
 import { useUIStore } from '@/stores/useUIStore'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import type { SkillEventBus } from '@clawd/agent-core'
 
-export function ChatWindow() {
+interface ChatWindowProps {
+  projectId: string
+  sessionId: string
+  eventBus: SkillEventBus | null
+}
+
+export function ChatWindow({ projectId, sessionId, eventBus }: ChatWindowProps) {
   const messages = useAgentStore((s) => s.messages)
   const isProcessing = useAgentStore((s) => s.isProcessing)
   const swipeMode = useUIStore((s) => s.swipeMode)
@@ -39,7 +46,13 @@ export function ChatWindow() {
 
         {/* Inline swipe mode — embedded within the chat flow */}
         <AnimatePresence>
-          {swipeMode && <SwipeInline />}
+          {swipeMode && (
+            <SwipeInline
+              projectId={projectId}
+              sessionId={sessionId}
+              eventBus={eventBus}
+            />
+          )}
         </AnimatePresence>
 
         {isProcessing && !swipeMode && (

@@ -4,9 +4,10 @@ import { X } from 'lucide-react';
 import { SwipeStack } from './SwipeStack';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useUIStore } from '@/stores/useUIStore';
 import { usePreferenceStore } from '@/stores/usePreferenceStore';
+import { useSwipe } from '@/hooks/useSwipe';
 import type { SwipeQueueItem } from '@/stores/types';
+import type { SkillEventBus } from '@clawd/agent-core';
 
 type SwipeDirection = 'left' | 'right' | 'up';
 
@@ -21,12 +22,22 @@ const CATEGORY_LABELS: Record<string, string> = {
   furniture: 'Furniture',
 };
 
-export function SwipeInline() {
-  const setSwipeMode = useUIStore((s) => s.setSwipeMode);
+interface SwipeInlineProps {
+  projectId: string;
+  sessionId: string;
+  eventBus: SkillEventBus | null;
+}
+
+export function SwipeInline({ projectId, sessionId, eventBus }: SwipeInlineProps) {
   const swipeQueue = usePreferenceStore((s) => s.swipeQueue);
   const activeCategory = usePreferenceStore((s) => s.activeCategory);
-  const recordSwipe = usePreferenceStore((s) => s.recordSwipe);
   const swipeCount = usePreferenceStore((s) => s.swipeCount);
+
+  const { handleSwipe, endSession } = useSwipe({
+    projectId,
+    sessionId,
+    eventBus,
+  });
 
   // Filter queue by active category if set, otherwise show all pending
   const filteredQueue = activeCategory
@@ -35,17 +46,16 @@ export function SwipeInline() {
 
   const pendingCount = filteredQueue.length;
 
-  const handleSwipe = useCallback(
-    (item: SwipeQueueItem, direction: SwipeDirection) => {
-      const swipeDirection = direction === 'up' ? 'right' : direction;
-      recordSwipe(item, swipeDirection);
+  const onSwipe = useCallback(
+    (item: SwipeQueueItem, direction: SwipeDirection, durationMs: number) => {
+      handleSwipe(item, direction, durationMs);
     },
-    [recordSwipe],
+    [handleSwipe],
   );
 
   const handleBackToChat = useCallback(() => {
-    setSwipeMode(false);
-  }, [setSwipeMode]);
+    endSession();
+  }, [endSession]);
 
   return (
     <motion.div
@@ -80,7 +90,7 @@ export function SwipeInline() {
 
       {/* Swipe area — fills most of the screen */}
       <div className="relative mx-auto w-full max-w-md" style={{ aspectRatio: '3/4' }}>
-        <SwipeStack items={filteredQueue} onSwipe={handleSwipe} />
+        <SwipeStack items={filteredQueue} onSwipe={onSwipe} />
       </div>
 
       {/* Bottom spacer for hints */}

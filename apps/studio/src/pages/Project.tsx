@@ -120,6 +120,7 @@ export default function Project() {
   // Initialize skill registry
   const {
     registry,
+    eventBus,
     enabledSlugs,
     isLoading: skillsLoading,
     toggleSkill,
@@ -171,7 +172,11 @@ export default function Project() {
   return (
     <div className="flex h-full">
       <div className="flex flex-1 flex-col">
-        <ChatWindow />
+        <ChatWindow
+          projectId={projectId ?? ''}
+          sessionId={currentSession ?? ''}
+          eventBus={eventBus}
+        />
         <ChatInput onSend={handleSend} disabled={isProcessing} />
       </div>
 
