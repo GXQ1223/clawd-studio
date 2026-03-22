@@ -617,7 +617,7 @@
       "phase": 10,
       "title": "Set up CI/CD and deployment",
       "description": "Create .github/workflows/ci.yml: on PR — pnpm install, tsc, eslint, vitest, vite build. On push to main — CI + deploy to Vercel. Create .github/workflows/deploy-functions.yml for Supabase edge functions. Add status badges to README.",
-      "status": "pending",
+      "status": "done",
       "priority": "high",
       "estimated_effort": "1 day",
       "dependencies": ["10.2"],
