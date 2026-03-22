@@ -598,7 +598,7 @@
       "phase": 10,
       "title": "Security audit and hardening",
       "description": "Verify: all edge functions have verify_jwt=true (except crons). Zod validation on ALL request bodies. Rate limiting on generate-render (20/hr) and generate-swipe-batch (5/hr). Storage paths user-scoped. User text sanitized before LLM prompts. RLS on all tables. No secrets in git history. CORS configured. CSP headers.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "1.5 days",
       "dependencies": ["10.1"],

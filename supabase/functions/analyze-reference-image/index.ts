@@ -1,14 +1,13 @@
 import { serve } from 'https://deno.land/std@0.208.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.0';
 import { z } from 'https://esm.sh/zod@3.22.4';
+import { corsHeaders, jsonHeaders } from '../_shared/cors.ts';
+import { checkRateLimit } from '../_shared/rate-limit.ts';
 
-// ─── CORS Headers ──────────────────────────────────────────────────────────
+// ─── Constants ──────────────────────────────────────────────────────────────
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
 // ─── Zod Schemas ───────────────────────────────────────────────────────────
 
@@ -256,6 +255,25 @@ serve(async (req: Request) => {
           { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
+    }
+
+    // ─── Rate Limiting: 10 reference analyses per hour per user ──────
+    const rateCheck = await checkRateLimit(adminClient, {
+      table: 'reference_images',
+      userColumn: 'user_id',
+      userId: user.id,
+      windowMs: RATE_LIMIT_WINDOW_MS,
+      maxRequests: RATE_LIMIT_MAX,
+    });
+
+    if (!rateCheck.allowed) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: `Rate limit exceeded: maximum ${RATE_LIMIT_MAX} reference analyses per hour. Try again later.`,
+        }),
+        { status: 429, headers: jsonHeaders() },
+      );
     }
 
     // Run image analysis and CLIP embedding computation in parallel

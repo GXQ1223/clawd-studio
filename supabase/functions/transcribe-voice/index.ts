@@ -1,13 +1,7 @@
 import { serve } from 'https://deno.land/std@0.208.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.0';
-
-// ─── CORS Headers ──────────────────────────────────────────────────────────
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+import { z } from 'https://esm.sh/zod@3.22.4';
+import { corsHeaders, jsonHeaders } from '../_shared/cors.ts';
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
@@ -21,6 +15,12 @@ const ALLOWED_MIME_TYPES = [
   'audio/flac',
   'audio/x-m4a',
 ];
+
+// ─── Zod Schema for form fields ─────────────────────────────────────────────
+
+const FormFieldsSchema = z.object({
+  language: z.string().min(2).max(10).optional(),
+});
 
 // ─── Edge Function Handler ─────────────────────────────────────────────────
 
@@ -36,7 +36,7 @@ serve(async (req: Request) => {
     if (!authHeader) {
       return new Response(
         JSON.stringify({ success: false, error: 'Missing authorization header' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        { status: 401, headers: jsonHeaders() },
       );
     }
 
@@ -47,7 +47,7 @@ serve(async (req: Request) => {
     if (!openaiApiKey) {
       return new Response(
         JSON.stringify({ success: false, error: 'OpenAI API key not configured' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        { status: 500, headers: jsonHeaders() },
       );
     }
 
@@ -64,7 +64,7 @@ serve(async (req: Request) => {
     if (authError || !user) {
       return new Response(
         JSON.stringify({ success: false, error: 'Unauthorized' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        { status: 401, headers: jsonHeaders() },
       );
     }
 
@@ -73,7 +73,7 @@ serve(async (req: Request) => {
     if (!contentType.includes('multipart/form-data')) {
       return new Response(
         JSON.stringify({ success: false, error: 'Expected multipart/form-data with audio file' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        { status: 400, headers: jsonHeaders() },
       );
     }
 
@@ -83,7 +83,7 @@ serve(async (req: Request) => {
     if (!audioFile || !(audioFile instanceof File)) {
       return new Response(
         JSON.stringify({ success: false, error: 'Missing audio file in form data' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        { status: 400, headers: jsonHeaders() },
       );
     }
 
@@ -94,7 +94,7 @@ serve(async (req: Request) => {
           success: false,
           error: `Audio file too large. Maximum size is ${MAX_AUDIO_SIZE / 1024 / 1024}MB`,
         }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        { status: 400, headers: jsonHeaders() },
       );
     }
 
@@ -106,12 +106,27 @@ serve(async (req: Request) => {
           success: false,
           error: `Unsupported audio format: ${mimeType}. Supported: ${ALLOWED_MIME_TYPES.join(', ')}`,
         }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        { status: 400, headers: jsonHeaders() },
       );
     }
 
-    // Get optional language hint
-    const language = formData.get('language');
+    // Validate optional language field with Zod
+    const rawLanguage = formData.get('language');
+    const formFields = FormFieldsSchema.safeParse({
+      language: rawLanguage && typeof rawLanguage === 'string' ? rawLanguage : undefined,
+    });
+
+    if (!formFields.success) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: `Validation error: ${formFields.error.issues.map((i) => i.message).join(', ')}`,
+        }),
+        { status: 400, headers: jsonHeaders() },
+      );
+    }
+
+    const { language } = formFields.data;
 
     // Build Whisper API request
     const whisperForm = new FormData();
@@ -119,7 +134,7 @@ serve(async (req: Request) => {
     whisperForm.append('model', 'whisper-1');
     whisperForm.append('response_format', 'json');
 
-    if (language && typeof language === 'string') {
+    if (language) {
       whisperForm.append('language', language);
     }
 
@@ -146,7 +161,7 @@ serve(async (req: Request) => {
           success: true,
           data: { text: '', empty: true },
         }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        { status: 200, headers: jsonHeaders() },
       );
     }
 
@@ -158,13 +173,13 @@ serve(async (req: Request) => {
           empty: false,
         },
       }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      { status: 200, headers: jsonHeaders() },
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return new Response(
       JSON.stringify({ success: false, error: message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      { status: 500, headers: jsonHeaders() },
     );
   }
 });
