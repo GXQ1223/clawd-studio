@@ -57,7 +57,7 @@
       "phase": 1,
       "title": "Set up Supabase with auth, profiles, and all tables",
       "description": "Initialize Supabase: npx supabase init. Create config.toml. Create initial migration with ALL tables from CLAUDE.md: profiles (with unlocked_categories), projects, preference_signals (with category field), swipe_queue (with category and model_url), swipe_events (with category and interaction_data), reference_images, user_achievements, project_skills, agent_sessions, agent_messages (with message_type), renders (with category), taste_profile_history, meshy_tasks. Enable pgvector extension. Enable RLS on all tables with user-scoped policies. Create Supabase client. Create useAuth hook and Auth page. Add .env to .gitignore.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "1.5 days",
       "dependencies": ["1.1"],
