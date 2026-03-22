@@ -268,7 +268,7 @@
       "phase": 5,
       "title": "Build the preference-engine skill",
       "description": "Create apps/studio/src/skills/preference-engine/ with PreferenceEngineSkill.ts. Tools: update_taste_profile, get_taste_profile, record_preference_signal. Hooks: onSwipeRecorded — extracts category-specific dimensions from swiped item metadata, writes preference signals with duration-weighted values and interaction_data weights for 3D cards; onReferenceAnalyzed — writes signals from LLM analysis; onConversationSignal — writes signals from conversation extraction. Profile recomputation uses EMA with source-specific weights (conversation: 2x, reference: 1.5x, swipe: 1x). Also handles category unlock logic: after N swipes, emit CATEGORY_UNLOCKED event and update profiles.unlocked_categories.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "2 days",
       "dependencies": ["3.2", "1.3"],
