@@ -416,7 +416,7 @@
       "phase": 7,
       "title": "Build proactive cron behaviors",
       "description": "Create cron edge functions: cron-swipe-queue (every 30 min, generates batches for active users with low queue across unlocked categories), cron-check-in (every 3 days, generates contextual check-in question in chat), cron-streak-reminder (8pm, reminds users with active streaks who haven't swiped). All verify CRON_SECRET. Configure pg_cron schedules.",
-      "status": "pending",
+      "status": "done",
       "priority": "high",
       "estimated_effort": "1.5 days",
       "dependencies": ["6.2", "1.3"],
