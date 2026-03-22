@@ -24,3 +24,20 @@ export type {
   SkillEvent,
   SkillPlugin,
 } from './skills/types.js';
+
+export {
+  SkillEventBus,
+  SWIPE_RECORDED,
+  TASTE_PROFILE_UPDATED,
+  RENDER_GENERATED,
+  REFERENCE_ANALYZED,
+  FLOOR_PLAN_UPDATED,
+  MODEL_GENERATED,
+  CONVERSATION_SIGNAL,
+  CATEGORY_UNLOCKED,
+  VOICE_TRANSCRIBED,
+} from './skills/event-bus.js';
+
+export type { SkillEventPayloadMap } from './skills/event-bus.js';
+
+export { SkillRegistry } from './skills/registry.js';

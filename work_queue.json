@@ -154,7 +154,7 @@
       "phase": 3,
       "title": "Build SkillEventBus and SkillRegistry",
       "description": "Create packages/agent-core/src/skills/event-bus.ts with SkillEventBus class. Define standard events: SWIPE_RECORDED, TASTE_PROFILE_UPDATED, RENDER_GENERATED, REFERENCE_ANALYZED, FLOOR_PLAN_UPDATED, MODEL_GENERATED, CONVERSATION_SIGNAL, CATEGORY_UNLOCKED, VOICE_TRANSCRIBED. Create packages/agent-core/src/skills/registry.ts with SkillRegistry class. Write unit tests for both.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "1.5 days",
       "dependencies": ["3.1"],
