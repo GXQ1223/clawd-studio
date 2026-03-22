@@ -581,7 +581,7 @@
       "phase": 10,
       "title": "Write comprehensive tests",
       "description": "Achieve 80% coverage on packages/agent-core/ and 60% on apps/studio/. Test: SkillRegistry, DesignerAgent, EventBus, usePreferenceStore, useSwipe, preference-engine (EMA, category unlock), streak logic, badge evaluation, swipe gesture detection, voice input flow, chat message persistence. Mock Supabase and Gemini in all tests.",
-      "status": "pending",
+      "status": "done",
       "priority": "high",
       "estimated_effort": "3 days",
       "dependencies": ["10.1"],
