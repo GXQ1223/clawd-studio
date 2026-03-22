@@ -1,0 +1,652 @@
+{
+  "project": "clawd-studio",
+  "description": "Full bootstrap task queue for Clawd Studio v4 — ChatGPT-baseline UX with embedded swipe, voice-first input, expanded swipe categories, and preference learning. From empty directory to deployable MVP.",
+  "version": "4.0.0",
+  "last_updated": "2026-03-19",
+  "phases": {
+    "1": "Project Scaffolding & Infrastructure",
+    "2": "Chat Interface (ChatGPT Baseline)",
+    "3": "Core Agent & Skill Plugin System",
+    "4": "Swipe Interface (Embedded in Chat)",
+    "5": "Preference Engine & Taste Profile",
+    "6": "AI Integration (Renders, Batch Generation, Analysis)",
+    "7": "Conversation Agent, Voice & Proactive Behaviors",
+    "8": "Gamification & Category Progression",
+    "9": "3D Editor & Meshy Integration",
+    "10": "End-to-End Wiring, Testing & Deploy"
+  },
+  "tasks": [
+
+    {
+      "id": "1.1",
+      "phase": 1,
+      "title": "Initialize monorepo with pnpm workspaces",
+      "description": "Create root directory. Initialize pnpm workspace with pnpm-workspace.yaml (packages/* and apps/*). Create root package.json with workspace scripts (dev, build, test, lint). Scaffold apps/studio/ with Vite + React + TypeScript. Create packages/agent-core/ with package.json and tsconfig.json. Install shared devDeps: typescript, eslint, prettier, vitest. Verify pnpm install and pnpm --filter studio dev work.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "0.5 day",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "pnpm-workspace.yaml exists with packages/* and apps/*",
+        "apps/studio/ has working Vite React TS scaffold",
+        "packages/agent-core/ has package.json and tsconfig.json",
+        "pnpm install succeeds with zero errors",
+        "pnpm --filter studio dev starts dev server"
+      ]
+    },
+
+    {
+      "id": "1.2",
+      "phase": 1,
+      "title": "Configure TailwindCSS, shadcn/ui, and dark design system",
+      "description": "In apps/studio/: Install TailwindCSS 4. Install shadcn/ui with dark theme. Create src/index.css with CSS custom properties: --background (#0a0a0a), --foreground (#fafafa), --primary (accent), --muted, --border. Gallery aesthetic: monochromatic, minimal, professional with playful edge. Install shadcn components: button, card, dialog, dropdown-menu, input, label, scroll-area, separator, sheet, skeleton, switch, tabs, toast, toggle, tooltip, badge, progress, avatar.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "0.5 day",
+      "dependencies": ["1.1"],
+      "acceptance_criteria": [
+        "TailwindCSS configured and working",
+        "shadcn/ui components installed and importable",
+        "Dark theme custom properties in index.css",
+        "Test page renders with correct dark styling"
+      ]
+    },
+
+    {
+      "id": "1.3",
+      "phase": 1,
+      "title": "Set up Supabase with auth, profiles, and all tables",
+      "description": "Initialize Supabase: npx supabase init. Create config.toml. Create initial migration with ALL tables from CLAUDE.md: profiles (with unlocked_categories), projects, preference_signals (with category field), swipe_queue (with category and model_url), swipe_events (with category and interaction_data), reference_images, user_achievements, project_skills, agent_sessions, agent_messages (with message_type), renders (with category), taste_profile_history, meshy_tasks. Enable pgvector extension. Enable RLS on all tables with user-scoped policies. Create Supabase client. Create useAuth hook and Auth page. Add .env to .gitignore.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "1.5 days",
+      "dependencies": ["1.1"],
+      "acceptance_criteria": [
+        "All tables created with correct schemas including new fields (category, interaction_data, message_type, unlocked_categories)",
+        "pgvector extension enabled",
+        "RLS enabled on all tables with user-scoped policies",
+        "Supabase client configured",
+        "useAuth hook provides signUp, signIn, signOut, user",
+        "Auth page renders sign-in/sign-up forms",
+        ".env in .gitignore, .env.example exists"
+      ]
+    },
+
+    {
+      "id": "1.4",
+      "phase": 1,
+      "title": "Set up Zustand stores",
+      "description": "Install zustand and immer. Create four stores per CLAUDE.md: (1) useAgentStore — messages[], isProcessing, currentSession, enabledSkills[], briefAnalysis. (2) usePreferenceStore — tasteProfile, swipeCount, confidence, currentStreak, badges[], unlockedCategories[], swipeQueue[], activeCategory, isLoadingProfile, and actions: recordSwipe, updateProfile, loadProfile, incrementStreak, unlockCategory. (3) useUIStore — sidebarOpen, activeSidebarTab, swipeMode (boolean), voiceRecording (boolean), selectedObjectId, toolMode. (4) useSceneStore — walls[], openings[], floors[], ceilings[], furniture[], terrain, projectType, ceilingHeight, unit, renderMode.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "1 day",
+      "dependencies": ["1.1"],
+      "acceptance_criteria": [
+        "All four stores exist with typed state and actions",
+        "Immer middleware on all stores",
+        "usePreferenceStore has swipe recording, category unlock, and profile update actions",
+        "useUIStore has swipeMode and voiceRecording booleans",
+        "TypeScript compiles with zero errors",
+        "Basic unit tests verify store actions"
+      ]
+    },
+
+    {
+      "id": "2.1",
+      "phase": 2,
+      "title": "Build the ChatGPT-style chat interface",
+      "description": "Create the core chat experience that looks and feels like ChatGPT/Claude. Create Project.tsx page (the main experience page — /project/:projectId). Create ChatWindow component — vertical scrolling message list, auto-scroll to bottom, message grouping by time. Create MessageBubble component — user messages (right-aligned, accent color), assistant messages (left-aligned, subtle bg), system messages (centered, muted). Create ChatInput component — text input bar at bottom, send button, prominent microphone button (placeholder for now), image upload button (placeholder). Install Framer Motion. Wire to useAgentStore for messages. Persist messages to agent_messages table.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "2 days",
+      "dependencies": ["1.2", "1.3", "1.4"],
+      "acceptance_criteria": [
+        "Chat interface renders with familiar ChatGPT-style layout",
+        "Messages display correctly (user right, assistant left, system center)",
+        "Text input works with send button and Enter key",
+        "Microphone button visible (placeholder — no recording yet)",
+        "Image upload button visible (placeholder)",
+        "Messages persist to agent_messages table",
+        "Auto-scroll to latest message",
+        "Framer Motion installed for future animations"
+      ]
+    },
+
+    {
+      "id": "2.2",
+      "phase": 2,
+      "title": "Build app shell with routing, layout, and project dashboard",
+      "description": "Set up React Router v6 with routes: / (dashboard), /auth, /project/:projectId (main chat experience). Create ProtectedRoute. Create layout: TopNav (logo, streak counter placeholder, user menu), minimal Sidebar (collapsible). Create Index.tsx dashboard with project grid, New Project button. Create NewProjectModal (title, description, project_type dropdown). Wire project CRUD.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "1.5 days",
+      "dependencies": ["2.1"],
+      "acceptance_criteria": [
+        "All routes configured and working",
+        "ProtectedRoute redirects unauthenticated users",
+        "TopNav shows streak counter placeholder",
+        "Dashboard shows project grid with New Project button",
+        "Project CRUD works end-to-end",
+        "Clicking a project navigates to /project/:id (chat interface)"
+      ]
+    },
+
+    {
+      "id": "3.1",
+      "phase": 3,
+      "title": "Define core skill type system",
+      "description": "Create packages/agent-core/src/skills/types.ts with: Discipline type, SkillManifest interface, AgentToolDefinition interface, SkillPlugin interface, SkillContext interface (includes tasteProfile, activeCategory), SkillToolResult interface, SkillHooks interface (includes onSwipeRecorded, onTasteProfileUpdated, onCategoryUnlocked, onVoiceTranscribed), SkillEvent type. Export all from index.ts.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "0.5 day",
+      "dependencies": ["1.1"],
+      "acceptance_criteria": [
+        "All types defined and exported",
+        "SkillContext includes tasteProfile and activeCategory",
+        "SkillHooks includes onCategoryUnlocked and onVoiceTranscribed",
+        "Types importable from @clawd/agent-core in apps/studio",
+        "TypeScript compiles with zero errors"
+      ]
+    },
+
+    {
+      "id": "3.2",
+      "phase": 3,
+      "title": "Build SkillEventBus and SkillRegistry",
+      "description": "Create packages/agent-core/src/skills/event-bus.ts with SkillEventBus class. Define standard events: SWIPE_RECORDED, TASTE_PROFILE_UPDATED, RENDER_GENERATED, REFERENCE_ANALYZED, FLOOR_PLAN_UPDATED, MODEL_GENERATED, CONVERSATION_SIGNAL, CATEGORY_UNLOCKED, VOICE_TRANSCRIBED. Create packages/agent-core/src/skills/registry.ts with SkillRegistry class. Write unit tests for both.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "1.5 days",
+      "dependencies": ["3.1"],
+      "acceptance_criteria": [
+        "EventBus emit/on/off work correctly",
+        "All standard event constants exported including CATEGORY_UNLOCKED and VOICE_TRANSCRIBED",
+        "Registry routes executeTool to correct skill",
+        "fireHook broadcasts to enabled skills",
+        "Unit tests pass with >80% coverage"
+      ]
+    },
+
+    {
+      "id": "3.3",
+      "phase": 3,
+      "title": "Build DesignerAgent core orchestrator",
+      "description": "Create packages/agent-core/src/agent.ts with DesignerAgent class. The agent always passes the taste profile and active category to skill context. Methods: analyzeBrief, planExecution, runPlan, addMessage, loadHistory, onProgress callback. The agent decides when to transition between chat mode and swipe mode based on conversation state.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "1.5 days",
+      "dependencies": ["3.2"],
+      "acceptance_criteria": [
+        "DesignerAgent routes all tool calls through registry",
+        "Taste profile and active category passed in SkillContext",
+        "Progress updates emitted via callback",
+        "Messages persisted to agent_messages",
+        "Integration test with mock skill passes"
+      ]
+    },
+
+    {
+      "id": "3.4",
+      "phase": 3,
+      "title": "Build useDesignerAgent and useSkillRegistry hooks",
+      "description": "Create useSkillRegistry.ts — loads enabled skills from project_skills, instantiates registry. Create useDesignerAgent.ts — instantiates DesignerAgent with registry and taste profile, exposes sendMessage, messages[], isProcessing. Build SkillManager sidebar panel. Wire agent responses into the ChatWindow.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "1.5 days",
+      "dependencies": ["3.3", "2.1"],
+      "acceptance_criteria": [
+        "useSkillRegistry loads from DB and initializes registry",
+        "useDesignerAgent exposes sendMessage and real-time progress",
+        "Agent responses appear in the chat interface",
+        "SkillManager shows skills with enable/disable toggles"
+      ]
+    },
+
+    {
+      "id": "4.1",
+      "phase": 4,
+      "title": "Build the inline swipe card stack embedded in chat",
+      "description": "Create SwipeInline component — renders a swipe card stack INSIDE the chat flow (not a separate page). When the agent triggers swipe mode, the SwipeInline component expands within the chat to fill most of the screen. Create SwipeStack using Framer Motion: stack of 3 visible cards, top card draggable. Swipe right (velocity > 500 or x > 150) = like (green flash). Swipe left = reject (red flash). Swipe up = 'Love it — save to project' (gold flash). Card rotation during drag. Spring physics (stiffness: 300, damping: 30). Create SwipeCard component — full-width design image, style tags at bottom, category label at top. Create SwipeFeedback — colored flash overlay. Create 'Back to chat' button/gesture to collapse swipe mode. Wire useUIStore.swipeMode to toggle between chat and swipe views.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "2.5 days",
+      "dependencies": ["2.1", "1.4"],
+      "acceptance_criteria": [
+        "Swipe cards render inline within the chat interface",
+        "Cards expand to fill most of the screen when active",
+        "Chat history visible above/below swipe area",
+        "Drag gesture works with correct thresholds",
+        "Right/left/up swipe feedback animations work",
+        "Card rotates during drag",
+        "Spring physics feel satisfying",
+        "Back to chat button/gesture collapses swipe mode",
+        "Category label visible on each card"
+      ]
+    },
+
+    {
+      "id": "4.2",
+      "phase": 4,
+      "title": "Build category-specific swipe card components",
+      "description": "Create specialized card components for each swipe category: RenderingCard (full image), FloorLayoutCard (top-down plan with room labels), ColorPaletteCard (5-color swatch strip with names), MaterialCard (material sample with name/texture), AxonometricCard (axon drawing), FurnitureCard (room layout with furniture highlighted), MovementFlowCard (circulation diagram with arrows), Model3DCard (mini Three.js viewport with OrbitControls — user can rotate before swiping, interaction_data recorded). SwipeCard component auto-selects the right card type based on the swipe_queue item's category field.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "3 days",
+      "dependencies": ["4.1"],
+      "acceptance_criteria": [
+        "All 8 category card components render correctly",
+        "SwipeCard auto-selects correct card type by category",
+        "Model3DCard renders a Three.js viewport with OrbitControls",
+        "Model3DCard records interaction_data (rotation, zoom, time)",
+        "ColorPaletteCard shows 5-color swatches",
+        "FloorLayoutCard shows room labels",
+        "All cards have consistent styling and category labels"
+      ]
+    },
+
+    {
+      "id": "4.3",
+      "phase": 4,
+      "title": "Wire swipe recording and preference signal flow",
+      "description": "Create useSwipe.ts hook — manages swipe queue loading from swipe_queue table (filtered by unlocked categories), records swipe events to swipe_events table with direction, swipe_duration_ms, category, and interaction_data. Calls preference-engine skill's onSwipeRecorded hook. Advances to next card. Triggers taste profile recomputation after every 5 swipes. Auto-refreshes queue when below 5 pending items. After a swipe session ends, agent posts a summary message in chat.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "1.5 days",
+      "dependencies": ["4.1", "5.1", "1.3"],
+      "acceptance_criteria": [
+        "Swipe events recorded to DB with direction, duration, category, interaction_data",
+        "Queue filtered by unlocked categories",
+        "preference-engine onSwipeRecorded fires on each swipe",
+        "Taste profile recomputes after every 5 swipes",
+        "Queue auto-refreshes when below 5 items",
+        "Agent posts swipe session summary in chat"
+      ]
+    },
+
+    {
+      "id": "5.1",
+      "phase": 5,
+      "title": "Build the preference-engine skill",
+      "description": "Create apps/studio/src/skills/preference-engine/ with PreferenceEngineSkill.ts. Tools: update_taste_profile, get_taste_profile, record_preference_signal. Hooks: onSwipeRecorded — extracts category-specific dimensions from swiped item metadata, writes preference signals with duration-weighted values and interaction_data weights for 3D cards; onReferenceAnalyzed — writes signals from LLM analysis; onConversationSignal — writes signals from conversation extraction. Profile recomputation uses EMA with source-specific weights (conversation: 2x, reference: 1.5x, swipe: 1x). Also handles category unlock logic: after N swipes, emit CATEGORY_UNLOCKED event and update profiles.unlocked_categories.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "2 days",
+      "dependencies": ["3.2", "1.3"],
+      "acceptance_criteria": [
+        "preference-engine skill registers with correct manifest",
+        "Category-specific dimension extraction works for all 8 categories",
+        "Source-specific weights applied correctly",
+        "3D card interaction_data contributes additional signal weight",
+        "Category unlock logic fires at correct thresholds (20, 50, 100 swipes)",
+        "CATEGORY_UNLOCKED event emitted",
+        "Unit tests verify profile computation"
+      ]
+    },
+
+    {
+      "id": "5.2",
+      "phase": 5,
+      "title": "Build update-taste-profile edge function",
+      "description": "Create supabase/functions/update-taste-profile/index.ts. Reads all preference_signals for the user. Computes style_vector, color_preferences, material_preferences, spatial_preferences, layout_preferences, furniture_preferences using EMA (decay 0.95). Computes per-category confidence scores (category_confidence). Computes overall confidence. Updates profiles.taste_profile. Verify JWT. Validate with Zod.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "1 day",
+      "dependencies": ["1.3"],
+      "acceptance_criteria": [
+        "Edge function computes taste profile with all 6 preference dimensions",
+        "Per-category confidence scores computed",
+        "EMA with decay factor 0.95 applied",
+        "profiles.taste_profile updated",
+        "JWT verified, Zod validated"
+      ]
+    },
+
+    {
+      "id": "5.3",
+      "phase": 5,
+      "title": "Build useTasteProfile hook and TasteProfile visualization",
+      "description": "Create useTasteProfile.ts — loads taste profile from profiles table, subscribes to Supabase realtime for updates. Create TasteProfileCard component — radar chart (style dimensions), color swatches, material chips, per-category confidence bars. Create DesignDNA component — gamified reveal of taste profile, shown after 3-day streak.",
+      "status": "pending",
+      "priority": "high",
+      "estimated_effort": "1.5 days",
+      "dependencies": ["5.1", "1.4"],
+      "acceptance_criteria": [
+        "useTasteProfile loads and subscribes to realtime updates",
+        "TasteProfileCard renders radar chart, swatches, and per-category confidence",
+        "DesignDNA component has reveal animation",
+        "Profile updates in real-time after swipes"
+      ]
+    },
+
+    {
+      "id": "6.1",
+      "phase": 6,
+      "title": "Build generate-render edge function with taste conditioning",
+      "description": "Create supabase/functions/generate-render/index.ts. Verify JWT. Accept: { prompt, category, style, projectType, viewType, tasteProfile, floorPlanUrl?, roomMetadata? }. Build category-specific and discipline-specific prompts. Inject taste profile: top 5 positive style keywords, top 3 negative as avoidance, category-specific preferences. Add exploration noise with probability (1 - confidence). Call Gemini 2.5 Flash. Upload to Storage. Insert into renders table. Rate limit: 20/hr/user.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "2 days",
+      "dependencies": ["1.3"],
+      "acceptance_criteria": [
+        "Taste profile conditions the generation prompt",
+        "Category-specific prompt templates used",
+        "Discipline-specific templates used",
+        "Exploration noise added based on confidence",
+        "PNG uploaded to Storage, row inserted in renders",
+        "Rate limiting enforced",
+        "JWT verified, Zod validated"
+      ]
+    },
+
+    {
+      "id": "6.2",
+      "phase": 6,
+      "title": "Build generate-swipe-batch edge function",
+      "description": "Create supabase/functions/generate-swipe-batch/index.ts. Accepts { userId, tasteProfile, unlockedCategories, count }. Generates items across MULTIPLE categories (distributes count across unlocked categories). Builds varied prompts per category from taste profile with exploration noise. Calls Gemini 2.5 Flash in parallel. Uploads results. Inserts into swipe_queue with category, style_tags. Computes alignment score. Flags is_perfect_match if > 0.95. Uses service role key (cron-triggered).",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "2 days",
+      "dependencies": ["1.3", "6.1"],
+      "acceptance_criteria": [
+        "Batch generates items across multiple unlocked categories",
+        "Category distribution is balanced",
+        "Images stored in swipe_queue with correct category",
+        "Alignment scores computed",
+        "Perfect Match flagged when score > 0.95",
+        "Handles errors gracefully per-item"
+      ]
+    },
+
+    {
+      "id": "6.3",
+      "phase": 6,
+      "title": "Build analyze-brief and analyze-reference-image edge functions",
+      "description": "Create analyze-brief: calls GPT-4.1-mini with taste profile context, returns structured JSON with style, colorPalette, roomType, budgetRange, keyRequirements, executionPlan. Create analyze-reference-image: calls GPT-4.1-mini with vision, extracts dominant_colors, materials, style_keywords, spatial_qualities, furniture_style, lighting_mood. Computes CLIP embedding. Inserts into reference_images. Both verify JWT and validate with Zod.",
+      "status": "pending",
+      "priority": "high",
+      "estimated_effort": "1.5 days",
+      "dependencies": ["1.3"],
+      "acceptance_criteria": [
+        "analyze-brief returns structured JSON with taste profile context",
+        "analyze-reference-image extracts structured analysis from image",
+        "CLIP embedding computed and stored for reference images",
+        "Both functions JWT verified and Zod validated"
+      ]
+    },
+
+    {
+      "id": "7.1",
+      "phase": 7,
+      "title": "Build voice input with transcription",
+      "description": "Create useVoiceInput.ts hook — manages voice recording state (MediaRecorder API), sends audio to transcribe-voice edge function, returns transcription. Create VoiceRecorder component — hold-to-record button with waveform animation during recording, auto-sends on release. Create transcribe-voice edge function — accepts audio blob, calls Whisper API, returns text. Wire into ChatInput — voice messages appear as user messages with waveform icon. Store message_type='voice' in agent_messages.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "2 days",
+      "dependencies": ["2.1", "1.3"],
+      "acceptance_criteria": [
+        "Voice recording works via MediaRecorder API",
+        "Waveform animation shows during recording",
+        "Audio transcribed via Whisper API edge function",
+        "Transcription appears as user message in chat",
+        "Voice messages marked with waveform icon",
+        "message_type='voice' stored in agent_messages"
+      ]
+    },
+
+    {
+      "id": "7.2",
+      "phase": 7,
+      "title": "Build the conversation-agent skill",
+      "description": "Create conversation-agent skill. Tools: conduct_interview (runs onboarding — asks 5-7 questions about style, color, material, spatial, budget preferences via chat), generate_check_in (contextual preference question from current taste profile + recent swipe patterns), extract_preferences (parses a message and extracts preference signals). Each extracted signal gets 2x weight. The agent encourages voice: 'Feel free to just talk to me — it's the fastest way to share your vision.'",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "2 days",
+      "dependencies": ["3.2", "5.1"],
+      "acceptance_criteria": [
+        "conversation-agent skill registers with manifest",
+        "conduct_interview runs multi-turn onboarding in chat",
+        "generate_check_in produces contextual questions",
+        "extract_preferences writes signals with 2x weight",
+        "Agent encourages voice input during interview"
+      ]
+    },
+
+    {
+      "id": "7.3",
+      "phase": 7,
+      "title": "Build proactive cron behaviors",
+      "description": "Create cron edge functions: cron-swipe-queue (every 30 min, generates batches for active users with low queue across unlocked categories), cron-check-in (every 3 days, generates contextual check-in question in chat), cron-streak-reminder (8pm, reminds users with active streaks who haven't swiped). All verify CRON_SECRET. Configure pg_cron schedules.",
+      "status": "pending",
+      "priority": "high",
+      "estimated_effort": "1.5 days",
+      "dependencies": ["6.2", "1.3"],
+      "acceptance_criteria": [
+        "cron-swipe-queue generates batches across unlocked categories",
+        "cron-check-in generates contextual questions",
+        "cron-streak-reminder identifies at-risk streaks",
+        "All cron functions verify CRON_SECRET",
+        "pg_cron schedules configured"
+      ]
+    },
+
+    {
+      "id": "7.4",
+      "phase": 7,
+      "title": "Build reference image upload and mood board",
+      "description": "Create reference-analyzer skill. Tools: analyze_reference (calls analyze-reference-image edge function), get_mood_board (returns all reference images for project). Create MoodBoard component. Create upload flow in chat: user drops image → upload to Storage → analyze → display analysis in chat → write preference signals. Create annotation feature on reference images.",
+      "status": "pending",
+      "priority": "high",
+      "estimated_effort": "1.5 days",
+      "dependencies": ["6.3", "3.2"],
+      "acceptance_criteria": [
+        "Reference images upload via chat interface",
+        "Analysis displayed as agent message in chat",
+        "Preference signals written from analysis",
+        "MoodBoard displays all reference images",
+        "Annotations can be added"
+      ]
+    },
+
+    {
+      "id": "8.1",
+      "phase": 8,
+      "title": "Build streak system and daily design drops",
+      "description": "Create StreakManager and useStreak.ts hook. Streak logic: increment on daily swipe, reset on missed day. Display streak counter in TopNav with fire animation. Implement streak milestone rewards (3/7/14/30/60 days). Create DailyDropBanner in chat: 'Your daily designs are ready!' with inline swipe cards on first visit of the day.",
+      "status": "pending",
+      "priority": "high",
+      "estimated_effort": "1.5 days",
+      "dependencies": ["4.3", "1.3"],
+      "acceptance_criteria": [
+        "Streak increments on daily swipe, resets on missed day",
+        "Streak counter in TopNav with animation",
+        "Milestone rewards trigger at correct thresholds",
+        "DailyDropBanner appears in chat on first daily visit",
+        "Streak data persists in profiles table"
+      ]
+    },
+
+    {
+      "id": "8.2",
+      "phase": 8,
+      "title": "Build category unlock progression",
+      "description": "Create CategoryUnlock component — celebratory animation when a new swipe category unlocks. Create CategoryProgress component — shows which categories are unlocked and progress toward next unlock. Wire to preference-engine's CATEGORY_UNLOCKED event. Agent announces unlocks in chat: 'You've unlocked Floor Layouts! Ready to find your perfect floor plan?' Update swipe queue to include newly unlocked categories.",
+      "status": "pending",
+      "priority": "high",
+      "estimated_effort": "1 day",
+      "dependencies": ["5.1", "4.3"],
+      "acceptance_criteria": [
+        "Category unlock animation plays at correct thresholds",
+        "CategoryProgress shows unlock status",
+        "Agent announces unlocks in chat",
+        "Swipe queue includes newly unlocked categories",
+        "profiles.unlocked_categories updated"
+      ]
+    },
+
+    {
+      "id": "8.3",
+      "phase": 8,
+      "title": "Build style badges, surprise reveals, and Perfect Match",
+      "description": "Create BadgeSystem and useBadges.ts. Evaluate badge criteria after each taste profile update (Minimalist Master, Color Explorer, Material Maven, Globe Trotter, Decisive Eye, Curator, Tastemaker, Space Planner, 3D Visionary). Create SurpriseReveal — 10% chance after swipe, shows Design Insight card. Create PerfectMatch component — golden border, special reveal animation, celebration particles on right-swipe, micro-conversation on left-swipe.",
+      "status": "pending",
+      "priority": "medium",
+      "estimated_effort": "2 days",
+      "dependencies": ["4.3", "5.1"],
+      "acceptance_criteria": [
+        "Badges evaluate correctly against criteria",
+        "New badges saved to user_achievements",
+        "Surprise reveals appear at ~10% frequency",
+        "Perfect Match cards have golden border and special animations",
+        "Left-swipe on Perfect Match triggers micro-conversation in chat"
+      ]
+    },
+
+    {
+      "id": "8.4",
+      "phase": 8,
+      "title": "Build weekly taste report and daily challenges",
+      "description": "Create generate-weekly-report edge function — compiles swipe stats per category, taste profile changes, Design of the Week. Create WeeklyReport component displayed in chat on Sundays. Create DailyChallenge system — Style Safari, Speed Round, Contrast Day, Designer's Choice, Category Deep Dive. Challenges appear in chat. Store taste_profile snapshots weekly in taste_profile_history.",
+      "status": "pending",
+      "priority": "medium",
+      "estimated_effort": "2 days",
+      "dependencies": ["8.1", "5.3"],
+      "acceptance_criteria": [
+        "Weekly report generates with per-category stats",
+        "WeeklyReport renders in chat",
+        "Daily challenges appear and track completion",
+        "taste_profile_history stores weekly snapshots"
+      ]
+    },
+
+    {
+      "id": "9.1",
+      "phase": 9,
+      "title": "Build basic 3D editor",
+      "description": "Install three, @react-three/fiber, @react-three/drei. Create EditorCanvas with OrbitControls and grid. Create WallTool, WallMesh, Toolbar (select, wall, door, window, furniture). Grid snapping 0.25m. OpeningTool for doors/windows. FloorCeiling auto-generation. Store in useSceneStore. Accessible from project workspace as a tab/panel alongside chat.",
+      "status": "pending",
+      "priority": "medium",
+      "estimated_effort": "3 days",
+      "dependencies": ["1.4"],
+      "acceptance_criteria": [
+        "3D canvas renders with OrbitControls and grid",
+        "Wall drawing tool creates wall segments",
+        "Door/window placement works",
+        "Closed wall loops generate floor/ceiling",
+        "All geometry persists in useSceneStore",
+        "Editor accessible alongside chat interface"
+      ]
+    },
+
+    {
+      "id": "9.2",
+      "phase": 9,
+      "title": "Build furniture placement, scene persistence, and floor plan export",
+      "description": "Create FurnitureTool with catalog panel. TransformControls. Create useScenePersistence.ts — load/save to projects.floor_plan_data. Create FloorPlanExporter — orthographic top-down PNG, upload to Storage. Create floor-plan-3d skill and meshy-3d skill with edge functions.",
+      "status": "pending",
+      "priority": "medium",
+      "estimated_effort": "3 days",
+      "dependencies": ["9.1", "1.3", "3.2"],
+      "acceptance_criteria": [
+        "Furniture places with transform controls",
+        "Scene persists to DB and loads on mount",
+        "Floor plan exports as top-down PNG",
+        "floor-plan-3d skill emits FLOOR_PLAN_UPDATED",
+        "meshy-3d skill creates Meshy tasks and polls to completion"
+      ]
+    },
+
+    {
+      "id": "10.1",
+      "phase": 10,
+      "title": "Wire full end-to-end pipeline",
+      "description": "Integration task: verify the complete flow. (1) User opens app → familiar chat interface. (2) Agent conducts voice/text interview → taste profile builds. (3) Agent transitions to swipe mode in chat → user swipes across categories. (4) Taste profile updates → better generations. (5) User uploads reference → analyzed → profile updates. (6) Category unlocks trigger as swipe count grows. (7) Floor plan → conditioned renders. (8) All cross-skill events fire correctly. (9) Streaks, badges, and gamification work. Fix any broken connections.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "2 days",
+      "dependencies": ["4.3", "5.1", "6.2", "7.1", "7.2", "7.4", "8.2"],
+      "acceptance_criteria": [
+        "Chat → interview → swipe → chat flow works seamlessly",
+        "Voice input works end-to-end",
+        "Swipe → profile update → better renders pipeline works",
+        "Reference image → profile update works",
+        "Category unlocks work",
+        "All three input channels converge on taste profile",
+        "Cross-skill events fire correctly",
+        "Gamification elements display correctly"
+      ]
+    },
+
+    {
+      "id": "10.2",
+      "phase": 10,
+      "title": "Write comprehensive tests",
+      "description": "Achieve 80% coverage on packages/agent-core/ and 60% on apps/studio/. Test: SkillRegistry, DesignerAgent, EventBus, usePreferenceStore, useSwipe, preference-engine (EMA, category unlock), streak logic, badge evaluation, swipe gesture detection, voice input flow, chat message persistence. Mock Supabase and Gemini in all tests.",
+      "status": "pending",
+      "priority": "high",
+      "estimated_effort": "3 days",
+      "dependencies": ["10.1"],
+      "acceptance_criteria": [
+        "agent-core >80% coverage",
+        "apps/studio >60% coverage",
+        "All listed test suites pass",
+        "vitest run completes with zero failures"
+      ]
+    },
+
+    {
+      "id": "10.3",
+      "phase": 10,
+      "title": "Security audit and hardening",
+      "description": "Verify: all edge functions have verify_jwt=true (except crons). Zod validation on ALL request bodies. Rate limiting on generate-render (20/hr) and generate-swipe-batch (5/hr). Storage paths user-scoped. User text sanitized before LLM prompts. RLS on all tables. No secrets in git history. CORS configured. CSP headers.",
+      "status": "pending",
+      "priority": "critical",
+      "estimated_effort": "1.5 days",
+      "dependencies": ["10.1"],
+      "acceptance_criteria": [
+        "All edge functions verify JWT or CRON_SECRET",
+        "All request bodies Zod-validated",
+        "Rate limiting active",
+        "RLS on all tables",
+        "No secrets in git history",
+        "Security checklist passes"
+      ]
+    },
+
+    {
+      "id": "10.4",
+      "phase": 10,
+      "title": "Set up CI/CD and deployment",
+      "description": "Create .github/workflows/ci.yml: on PR — pnpm install, tsc, eslint, vitest, vite build. On push to main — CI + deploy to Vercel. Create .github/workflows/deploy-functions.yml for Supabase edge functions. Add status badges to README.",
+      "status": "pending",
+      "priority": "high",
+      "estimated_effort": "1 day",
+      "dependencies": ["10.2"],
+      "acceptance_criteria": [
+        "CI runs on every PR",
+        "All CI steps pass",
+        "Edge functions deploy on push to main",
+        "README has CI badge"
+      ]
+    },
+
+    {
+      "id": "10.5",
+      "phase": 10,
+      "title": "Write README, CONTRIBUTING, and open-source docs",
+      "description": "Write: README.md (product description, screenshots, tech stack, quick start, architecture overview, skill system), CONTRIBUTING.md (dev setup, PR process, how to write a skill), SKILL_AUTHORING.md (step-by-step skill creation guide), SECURITY.md, LICENSE (MIT). Update .env.example.",
+      "status": "pending",
+      "priority": "high",
+      "estimated_effort": "1 day",
+      "dependencies": ["10.3"],
+      "acceptance_criteria": [
+        "README with product description and quick start",
+        "CONTRIBUTING with dev setup and skill authoring",
+        "SKILL_AUTHORING with worked example",
+        "SECURITY with disclosure policy",
+        "MIT LICENSE",
+        ".env.example complete"
+      ]
+    }
+
+  ]
+}
