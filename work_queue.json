@@ -488,7 +488,7 @@
       "phase": 8,
       "title": "Build style badges, surprise reveals, and Perfect Match",
       "description": "Create BadgeSystem and useBadges.ts. Evaluate badge criteria after each taste profile update (Minimalist Master, Color Explorer, Material Maven, Globe Trotter, Decisive Eye, Curator, Tastemaker, Space Planner, 3D Visionary). Create SurpriseReveal — 10% chance after swipe, shows Design Insight card. Create PerfectMatch component — golden border, special reveal animation, celebration particles on right-swipe, micro-conversation on left-swipe.",
-      "status": "pending",
+      "status": "done",
       "priority": "medium",
       "estimated_effort": "2 days",
       "dependencies": ["4.3", "5.1"],

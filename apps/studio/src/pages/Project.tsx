@@ -5,6 +5,7 @@ import { ChatInput } from '@/components/chat/ChatInput';
 import { SkillManager } from '@/components/layout/SkillManager';
 import { MoodBoard } from '@/components/workspace/MoodBoard';
 import { CategoryProgress } from '@/components/gamification/CategoryProgress';
+import { BadgeDisplay } from '@/components/gamification/BadgeDisplay';
 import { useAgentStore } from '@/stores/useAgentStore';
 import { usePreferenceStore } from '@/stores/usePreferenceStore';
 import { useUIStore } from '@/stores/useUIStore';
@@ -380,6 +381,7 @@ export default function Project() {
       {sidebarOpen && activeSidebarTab === 'profile' && (
         <div className="w-72 shrink-0 space-y-4 overflow-y-auto border-l border-border bg-background p-4">
           <CategoryProgress />
+          <BadgeDisplay />
         </div>
       )}
 

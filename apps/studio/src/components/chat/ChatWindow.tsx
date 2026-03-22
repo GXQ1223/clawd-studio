@@ -7,6 +7,7 @@ import { CategoryUnlock } from '@/components/gamification/CategoryUnlock'
 import { useAgentStore } from '@/stores/useAgentStore'
 import { useUIStore } from '@/stores/useUIStore'
 import { useCategoryUnlock } from '@/hooks/useCategoryUnlock'
+import { useBadges } from '@/hooks/useBadges'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import type { SkillEventBus } from '@clawd/agent-core'
 
@@ -27,6 +28,9 @@ export function ChatWindow({ projectId, sessionId, eventBus }: ChatWindowProps) 
     eventBus,
     sessionId,
   })
+
+  // Badge evaluation — listens for taste profile updates
+  useBadges({ eventBus, sessionId })
 
   const handleStartSwipe = useCallback(() => {
     setSwipeMode(true)

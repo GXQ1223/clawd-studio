@@ -44,7 +44,13 @@ function SwipeCardInner({ item }: SwipeCardProps) {
   const CategoryComponent = CATEGORY_CARD_MAP[item.category] ?? RenderingCard;
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-card border border-border">
+    <div
+      className={`relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-card border-2 ${
+        item.isPerfectMatch
+          ? 'border-amber-500/70 shadow-[0_0_20px_rgba(245,158,11,0.15)]'
+          : 'border-border'
+      }`}
+    >
       {/* Category label */}
       <div className="absolute left-3 top-3 z-10">
         <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm text-xs font-medium">

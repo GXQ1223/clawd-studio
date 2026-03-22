@@ -1,13 +1,19 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { SwipeStack } from './SwipeStack';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { SurpriseReveal } from '@/components/gamification/SurpriseReveal';
+import { PerfectMatchReveal } from '@/components/gamification/PerfectMatchReveal';
 import { usePreferenceStore } from '@/stores/usePreferenceStore';
+import { useAgentStore } from '@/stores/useAgentStore';
 import { useSwipe } from '@/hooks/useSwipe';
+import { generateDesignInsight, type DesignInsight } from '@/lib/badges';
+import { supabase } from '@/lib/supabase';
 import type { SwipeQueueItem } from '@/stores/types';
 import type { SkillEventBus } from '@clawd/agent-core';
+import type { Json } from '@/lib/database.types';
 
 type SwipeDirection = 'left' | 'right' | 'up';
 
@@ -22,6 +28,8 @@ const CATEGORY_LABELS: Record<string, string> = {
   furniture: 'Furniture',
 };
 
+const SURPRISE_REVEAL_CHANCE = 0.1;
+
 interface SwipeInlineProps {
   projectId: string;
   sessionId: string;
@@ -32,12 +40,21 @@ export function SwipeInline({ projectId, sessionId, eventBus }: SwipeInlineProps
   const swipeQueue = usePreferenceStore((s) => s.swipeQueue);
   const activeCategory = usePreferenceStore((s) => s.activeCategory);
   const swipeCount = usePreferenceStore((s) => s.swipeCount);
+  const tasteProfile = usePreferenceStore((s) => s.tasteProfile);
+  const addMessage = useAgentStore((s) => s.addMessage);
 
   const { handleSwipe, endSession } = useSwipe({
     projectId,
     sessionId,
     eventBus,
   });
+
+  // Surprise reveal state
+  const [activeInsight, setActiveInsight] = useState<DesignInsight | null>(null);
+
+  // Perfect match reveal state
+  const [perfectMatchAction, setPerfectMatchAction] = useState<'liked' | 'passed' | null>(null);
+  const [perfectMatchImageUrl, setPerfectMatchImageUrl] = useState<string | null>(null);
 
   // Filter queue by active category if set, otherwise show all pending
   const filteredQueue = activeCategory
@@ -49,9 +66,72 @@ export function SwipeInline({ projectId, sessionId, eventBus }: SwipeInlineProps
   const onSwipe = useCallback(
     (item: SwipeQueueItem, direction: SwipeDirection, durationMs: number) => {
       handleSwipe(item, direction, durationMs);
+
+      const normalizedDirection = direction === 'up' ? 'right' : direction;
+
+      // Check for Perfect Match interactions
+      if (item.isPerfectMatch) {
+        setPerfectMatchImageUrl(item.imageUrl);
+        setPerfectMatchAction(normalizedDirection === 'right' ? 'liked' : 'passed');
+        return; // Don't trigger surprise reveal on perfect match
+      }
+
+      // Surprise reveal — 10% chance after any swipe
+      if (Math.random() < SURPRISE_REVEAL_CHANCE) {
+        const insight = generateDesignInsight(tasteProfile);
+        if (insight) {
+          setActiveInsight(insight);
+        }
+      }
     },
-    [handleSwipe],
+    [handleSwipe, tasteProfile],
   );
+
+  const handleDismissInsight = useCallback(() => {
+    setActiveInsight(null);
+  }, []);
+
+  const handleDismissPerfectMatch = useCallback(() => {
+    setPerfectMatchAction(null);
+    setPerfectMatchImageUrl(null);
+  }, []);
+
+  const handleMicroConversation = useCallback(() => {
+    if (!sessionId) return;
+
+    const content =
+      "I noticed you passed on a Perfect Match! What didn't feel right about that design? Your feedback helps me understand your taste better.";
+
+    const msg = {
+      id: crypto.randomUUID(),
+      sessionId,
+      role: 'assistant' as const,
+      content,
+      messageType: 'text' as const,
+      metadata: { perfectMatchMicroConversation: true },
+      createdAt: new Date().toISOString(),
+    };
+
+    addMessage(msg);
+
+    // Persist to DB
+    supabase
+      .from('agent_messages')
+      .insert({
+        id: msg.id,
+        session_id: sessionId,
+        role: msg.role,
+        content: msg.content,
+        message_type: msg.messageType,
+        metadata: (msg.metadata ?? {}) as Json,
+      })
+      .then(({ error }) => {
+        if (error) console.error('Failed to persist micro-conversation:', error);
+      });
+
+    // End swipe mode so user can respond in chat
+    endSession();
+  }, [sessionId, addMessage, endSession]);
 
   const handleBackToChat = useCallback(() => {
     endSession();
@@ -95,6 +175,17 @@ export function SwipeInline({ projectId, sessionId, eventBus }: SwipeInlineProps
 
       {/* Bottom spacer for hints */}
       <div className="h-6" />
+
+      {/* Surprise Reveal overlay */}
+      <SurpriseReveal insight={activeInsight} onDismiss={handleDismissInsight} />
+
+      {/* Perfect Match Reveal overlay */}
+      <PerfectMatchReveal
+        action={perfectMatchAction}
+        imageUrl={perfectMatchImageUrl}
+        onDismiss={handleDismissPerfectMatch}
+        onMicroConversation={handleMicroConversation}
+      />
     </motion.div>
   );
 }
