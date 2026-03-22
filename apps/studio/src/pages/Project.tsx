@@ -143,9 +143,9 @@ export default function Project() {
   });
 
   const handleSend = useCallback(
-    async (content: string) => {
+    async (content: string, messageType: 'text' | 'voice' = 'text') => {
       if (!currentSession) return;
-      await sendMessage(content, 'text');
+      await sendMessage(content, messageType);
     },
     [currentSession, sendMessage]
   );

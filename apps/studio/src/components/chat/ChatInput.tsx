@@ -1,10 +1,11 @@
 import { useState, useCallback, type FormEvent, type KeyboardEvent } from 'react'
-import { Send, Mic, ImagePlus } from 'lucide-react'
+import { Send, ImagePlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { VoiceRecorder } from './VoiceRecorder'
 
 interface ChatInputProps {
-  onSend: (content: string) => void
+  onSend: (content: string, messageType?: 'text' | 'voice') => void
   disabled?: boolean
 }
 
@@ -16,10 +17,18 @@ export function ChatInput({ onSend, disabled = false }: ChatInputProps) {
       e?.preventDefault()
       const trimmed = value.trim()
       if (!trimmed || disabled) return
-      onSend(trimmed)
+      onSend(trimmed, 'text')
       setValue('')
     },
     [value, disabled, onSend]
+  )
+
+  const handleVoiceTranscription = useCallback(
+    (text: string) => {
+      if (!text.trim() || disabled) return
+      onSend(text.trim(), 'voice')
+    },
+    [disabled, onSend]
   )
 
   const handleKeyDown = useCallback(
@@ -76,15 +85,10 @@ export function ChatInput({ onSend, disabled = false }: ChatInputProps) {
           />
         </div>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="shrink-0 text-primary hover:text-primary/80"
-          aria-label="Voice input"
-        >
-          <Mic className="h-5 w-5" />
-        </Button>
+        <VoiceRecorder
+          onTranscription={handleVoiceTranscription}
+          disabled={disabled}
+        />
 
         <Button
           type="submit"
