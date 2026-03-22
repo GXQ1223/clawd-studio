@@ -398,7 +398,7 @@
       "phase": 7,
       "title": "Build the conversation-agent skill",
       "description": "Create conversation-agent skill. Tools: conduct_interview (runs onboarding — asks 5-7 questions about style, color, material, spatial, budget preferences via chat), generate_check_in (contextual preference question from current taste profile + recent swipe patterns), extract_preferences (parses a message and extracts preference signals). Each extracted signal gets 2x weight. The agent encourages voice: 'Feel free to just talk to me — it's the fastest way to share your vision.'",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "2 days",
       "dependencies": ["3.2", "5.1"],
