@@ -434,7 +434,7 @@
       "phase": 7,
       "title": "Build reference image upload and mood board",
       "description": "Create reference-analyzer skill. Tools: analyze_reference (calls analyze-reference-image edge function), get_mood_board (returns all reference images for project). Create MoodBoard component. Create upload flow in chat: user drops image → upload to Storage → analyze → display analysis in chat → write preference signals. Create annotation feature on reference images.",
-      "status": "pending",
+      "status": "done",
       "priority": "high",
       "estimated_effort": "1.5 days",
       "dependencies": ["6.3", "3.2"],

@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { motion } from 'framer-motion'
-import { Mic } from 'lucide-react'
+import { Mic, ImageIcon } from 'lucide-react'
 import type { AgentMessage } from '@/stores/types'
 import { cn } from '@/lib/utils'
 
@@ -14,7 +14,7 @@ function formatTime(dateString: string): string {
 }
 
 function MessageBubbleInner({ message }: MessageBubbleProps) {
-  const { role, content, messageType, createdAt } = message
+  const { role, content, messageType, metadata, createdAt } = message
 
   if (role === 'system') {
     return (
@@ -32,6 +32,8 @@ function MessageBubbleInner({ message }: MessageBubbleProps) {
 
   const isUser = role === 'user'
   const isVoice = messageType === 'voice'
+  const isImage = messageType === 'image'
+  const imageUrl = metadata?.imageUrl as string | undefined
 
   return (
     <motion.div
@@ -51,6 +53,22 @@ function MessageBubbleInner({ message }: MessageBubbleProps) {
           <div className="mb-1 flex items-center gap-1.5 text-xs opacity-70">
             <Mic className="h-3 w-3" />
             <span>Voice message</span>
+          </div>
+        )}
+        {isImage && (
+          <div className="mb-1 flex items-center gap-1.5 text-xs opacity-70">
+            <ImageIcon className="h-3 w-3" />
+            <span>Reference image</span>
+          </div>
+        )}
+        {isImage && imageUrl && (
+          <div className="mb-2 overflow-hidden rounded-lg">
+            <img
+              src={imageUrl}
+              alt="Reference image"
+              className="max-h-64 w-full object-cover"
+              loading="lazy"
+            />
           </div>
         )}
         <p className="whitespace-pre-wrap">{content}</p>

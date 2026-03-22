@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { ChatWindow } from '@/components/chat/ChatWindow';
 import { ChatInput } from '@/components/chat/ChatInput';
 import { SkillManager } from '@/components/layout/SkillManager';
+import { MoodBoard } from '@/components/workspace/MoodBoard';
 import { useAgentStore } from '@/stores/useAgentStore';
 import { usePreferenceStore } from '@/stores/usePreferenceStore';
 import { useUIStore } from '@/stores/useUIStore';
@@ -11,15 +12,15 @@ import { useSkillRegistry } from '@/hooks/useSkillRegistry';
 import { useDesignerAgent } from '@/hooks/useDesignerAgent';
 import { supabase } from '@/lib/supabase';
 import type { AgentMessage } from '@/stores/types';
-import type { Database } from '@/lib/database.types';
+import type { Database, Json } from '@/lib/database.types';
 import type { Discipline } from '@clawd/agent-core';
 
 type AgentMessageRow = Database['public']['Tables']['agent_messages']['Row'];
 
 export default function Project() {
   const { projectId } = useParams<{ projectId: string }>();
-  const { user } = useAuth();
-  const { setMessages, setCurrentSession, currentSession, isProcessing } =
+  const { user, session } = useAuth();
+  const { setMessages, setCurrentSession, addMessage, currentSession, isProcessing } =
     useAgentStore();
   const tasteProfile = usePreferenceStore((s) => s.tasteProfile);
   const activeCategory = usePreferenceStore((s) => s.activeCategory);
@@ -28,6 +29,7 @@ export default function Project() {
 
   const [sessionLoaded, setSessionLoaded] = useState(false);
   const [projectType, setProjectType] = useState<Discipline>('interior');
+  const [isUploading, setIsUploading] = useState(false);
 
   // Load or create session and messages
   useEffect(() => {
@@ -150,6 +152,183 @@ export default function Project() {
     [currentSession, sendMessage]
   );
 
+  const handleImageUpload = useCallback(
+    async (file: File) => {
+      if (!user || !projectId || !currentSession || !session?.access_token) return;
+
+      setIsUploading(true);
+
+      try {
+        // Upload image to Supabase Storage
+        const fileExt = file.name.split('.').pop() ?? 'png';
+        const fileName = `${crypto.randomUUID()}.${fileExt}`;
+        const storagePath = `project-assets/${user.id}/${projectId}/${fileName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from('reference-images')
+          .upload(storagePath, file, {
+            contentType: file.type,
+            upsert: false,
+          });
+
+        if (uploadError) {
+          console.error('Upload failed:', uploadError);
+          setIsUploading(false);
+          return;
+        }
+
+        // Get public URL
+        const { data: urlData } = supabase.storage
+          .from('reference-images')
+          .getPublicUrl(storagePath);
+
+        const imageUrl = urlData.publicUrl;
+
+        // Add user message showing the uploaded image
+        const userMsg: AgentMessage = {
+          id: crypto.randomUUID(),
+          sessionId: currentSession,
+          role: 'user',
+          content: 'I uploaded a reference image for inspiration.',
+          messageType: 'image',
+          metadata: { imageUrl },
+          createdAt: new Date().toISOString(),
+        };
+
+        addMessage(userMsg);
+
+        // Persist the user message
+        await supabase.from('agent_messages').insert({
+          id: userMsg.id,
+          session_id: userMsg.sessionId,
+          role: userMsg.role,
+          content: userMsg.content,
+          message_type: userMsg.messageType,
+          metadata: (userMsg.metadata ?? {}) as Json,
+        });
+
+        // Call the analyze-reference-image edge function
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string ?? 'http://localhost:54321';
+
+        const analyzeResponse = await fetch(
+          `${supabaseUrl}/functions/v1/analyze-reference-image`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({
+              imageUrl,
+              projectId,
+            }),
+          },
+        );
+
+        if (!analyzeResponse.ok) {
+          const errorText = await analyzeResponse.text();
+          console.error('Analysis failed:', errorText);
+
+          const errorMsg: AgentMessage = {
+            id: crypto.randomUUID(),
+            sessionId: currentSession,
+            role: 'assistant',
+            content: "I couldn't analyze that image right now. Please try again.",
+            messageType: 'text',
+            metadata: null,
+            createdAt: new Date().toISOString(),
+          };
+          addMessage(errorMsg);
+          await supabase.from('agent_messages').insert({
+            id: errorMsg.id,
+            session_id: errorMsg.sessionId,
+            role: errorMsg.role,
+            content: errorMsg.content,
+            message_type: errorMsg.messageType,
+            metadata: {} as Json,
+          });
+          setIsUploading(false);
+          return;
+        }
+
+        const analyzeResult = await analyzeResponse.json();
+
+        if (analyzeResult.success && analyzeResult.data) {
+          const analysis = analyzeResult.data.analysis;
+
+          // Build analysis response message
+          const lines: string[] = [
+            "Here's what I see in your reference image:",
+            '',
+          ];
+          if (analysis.style_keywords?.length > 0) {
+            lines.push(`**Style:** ${analysis.style_keywords.join(', ')}`);
+          }
+          if (analysis.dominant_colors?.length > 0) {
+            lines.push(`**Colors:** ${analysis.dominant_colors.join(', ')}`);
+          }
+          if (analysis.materials?.length > 0) {
+            lines.push(`**Materials:** ${analysis.materials.join(', ')}`);
+          }
+          if (analysis.spatial_qualities?.length > 0) {
+            lines.push(`**Spatial qualities:** ${analysis.spatial_qualities.join(', ')}`);
+          }
+          if (analysis.furniture_style) {
+            lines.push(`**Furniture:** ${analysis.furniture_style}`);
+          }
+          if (analysis.lighting_mood) {
+            lines.push(`**Lighting:** ${analysis.lighting_mood}`);
+          }
+          lines.push('');
+          lines.push(
+            "I've added these insights to your taste profile. Keep sharing references — each one helps me understand your vision better!",
+          );
+
+          const analysisMsg: AgentMessage = {
+            id: crypto.randomUUID(),
+            sessionId: currentSession,
+            role: 'assistant',
+            content: lines.join('\n'),
+            messageType: 'text',
+            metadata: {
+              referenceImageId: analyzeResult.data.referenceImage?.id,
+              analysis,
+            },
+            createdAt: new Date().toISOString(),
+          };
+          addMessage(analysisMsg);
+          await supabase.from('agent_messages').insert({
+            id: analysisMsg.id,
+            session_id: analysisMsg.sessionId,
+            role: analysisMsg.role,
+            content: analysisMsg.content,
+            message_type: analysisMsg.messageType,
+            metadata: (analysisMsg.metadata ?? {}) as Json,
+          });
+
+          // Emit REFERENCE_ANALYZED event so preference-engine picks up signals
+          if (eventBus) {
+            await eventBus.emit(
+              'REFERENCE_ANALYZED',
+              {
+                userId: user.id,
+                projectId,
+                referenceImageId: analyzeResult.data.referenceImage?.id ?? '',
+                analysis: analysis as Record<string, unknown>,
+              },
+              'reference-analyzer',
+            );
+          }
+        }
+      } catch (err) {
+        console.error('Image upload error:', err);
+      } finally {
+        setIsUploading(false);
+      }
+    },
+    [user, projectId, currentSession, session?.access_token, addMessage, eventBus],
+  );
+
   const handleToggleSkill = useCallback(
     async (slug: string, enabled: boolean) => {
       await toggleSkill(slug, enabled);
@@ -177,7 +356,12 @@ export default function Project() {
           sessionId={currentSession ?? ''}
           eventBus={eventBus}
         />
-        <ChatInput onSend={handleSend} disabled={isProcessing} />
+        <ChatInput
+          onSend={handleSend}
+          onImageUpload={handleImageUpload}
+          disabled={isProcessing}
+          isUploading={isUploading}
+        />
       </div>
 
       {/* Skill Manager panel in sidebar area */}
@@ -187,6 +371,16 @@ export default function Project() {
             enabledSlugs={enabledSlugs}
             onToggle={handleToggleSkill}
             isLoading={skillsLoading}
+          />
+        </div>
+      )}
+
+      {/* Mood Board panel in sidebar area */}
+      {sidebarOpen && activeSidebarTab === 'moodboard' && user && (
+        <div className="relative w-72 shrink-0 border-l border-border bg-background">
+          <MoodBoard
+            projectId={projectId ?? ''}
+            userId={user.id}
           />
         </div>
       )}
