@@ -77,7 +77,7 @@
       "phase": 1,
       "title": "Set up Zustand stores",
       "description": "Install zustand and immer. Create four stores per CLAUDE.md: (1) useAgentStore — messages[], isProcessing, currentSession, enabledSkills[], briefAnalysis. (2) usePreferenceStore — tasteProfile, swipeCount, confidence, currentStreak, badges[], unlockedCategories[], swipeQueue[], activeCategory, isLoadingProfile, and actions: recordSwipe, updateProfile, loadProfile, incrementStreak, unlockCategory. (3) useUIStore — sidebarOpen, activeSidebarTab, swipeMode (boolean), voiceRecording (boolean), selectedObjectId, toolMode. (4) useSceneStore — walls[], openings[], floors[], ceilings[], furniture[], terrain, projectType, ceilingHeight, unit, renderMode.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "1 day",
       "dependencies": ["1.1"],
