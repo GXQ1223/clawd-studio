@@ -172,7 +172,7 @@
       "phase": 3,
       "title": "Build DesignerAgent core orchestrator",
       "description": "Create packages/agent-core/src/agent.ts with DesignerAgent class. The agent always passes the taste profile and active category to skill context. Methods: analyzeBrief, planExecution, runPlan, addMessage, loadHistory, onProgress callback. The agent decides when to transition between chat mode and swipe mode based on conversation state.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "1.5 days",
       "dependencies": ["3.2"],

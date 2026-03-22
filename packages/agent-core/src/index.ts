@@ -41,3 +41,16 @@ export {
 export type { SkillEventPayloadMap } from './skills/event-bus.js';
 
 export { SkillRegistry } from './skills/registry.js';
+
+export { DesignerAgent, generateId } from './agent.js';
+export type {
+  AgentMessage,
+  ExecutionStep,
+  ExecutionPlan,
+  BriefAnalysis,
+  ProgressEventType,
+  ProgressEvent,
+  OnProgressCallback,
+  MessagePersistence,
+  DesignerAgentOptions,
+} from './agent.js';
