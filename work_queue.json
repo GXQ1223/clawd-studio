@@ -560,7 +560,7 @@
       "phase": 10,
       "title": "Wire full end-to-end pipeline",
       "description": "Integration task: verify the complete flow. (1) User opens app → familiar chat interface. (2) Agent conducts voice/text interview → taste profile builds. (3) Agent transitions to swipe mode in chat → user swipes across categories. (4) Taste profile updates → better generations. (5) User uploads reference → analyzed → profile updates. (6) Category unlocks trigger as swipe count grows. (7) Floor plan → conditioned renders. (8) All cross-skill events fire correctly. (9) Streaks, badges, and gamification work. Fix any broken connections.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "2 days",
       "dependencies": ["4.3", "5.1", "6.2", "7.1", "7.2", "7.4", "8.2"],

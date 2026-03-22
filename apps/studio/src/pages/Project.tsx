@@ -13,6 +13,7 @@ import { useAgentStore } from '@/stores/useAgentStore';
 import { usePreferenceStore } from '@/stores/usePreferenceStore';
 import { useUIStore } from '@/stores/useUIStore';
 import { useAuth } from '@/hooks/useAuth';
+import { useTasteProfile } from '@/hooks/useTasteProfile';
 import { useSkillRegistry } from '@/hooks/useSkillRegistry';
 import { useDesignerAgent } from '@/hooks/useDesignerAgent';
 import { supabase } from '@/lib/supabase';
@@ -26,6 +27,10 @@ type AgentMessageRow = Database['public']['Tables']['agent_messages']['Row'];
 export default function Project() {
   const { projectId } = useParams<{ projectId: string }>();
   const { user, session } = useAuth();
+
+  // Load taste profile from DB and subscribe to realtime updates
+  useTasteProfile();
+
   const { setMessages, setCurrentSession, addMessage, currentSession, isProcessing } =
     useAgentStore();
   const tasteProfile = usePreferenceStore((s) => s.tasteProfile);

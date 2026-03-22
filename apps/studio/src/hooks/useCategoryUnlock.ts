@@ -48,14 +48,20 @@ export function useCategoryUnlock({
   const unlockedCategories = usePreferenceStore((s) => s.unlockedCategories);
   const prevUnlockedRef = useRef<SwipeCategory[]>(unlockedCategories);
 
+  // Track which categories have already been announced to prevent duplicates
+  // (both event bus and client-side detection can fire for the same unlock)
+  const announcedCategoriesRef = useRef<Set<SwipeCategory>>(new Set());
+
   const dismissCelebration = useCallback(() => {
     setCelebratingCategory(null);
   }, []);
 
-  // Announce unlock in chat
+  // Announce unlock in chat (with deduplication)
   const announceUnlock = useCallback(
     (category: SwipeCategory) => {
       if (!sessionId) return;
+      if (announcedCategoriesRef.current.has(category)) return;
+      announcedCategoriesRef.current.add(category);
 
       const label = CATEGORY_LABELS[category];
       const prompt = CATEGORY_PROMPTS[category];
@@ -93,7 +99,7 @@ export function useCategoryUnlock({
     [sessionId, addMessage],
   );
 
-  // Listen to CATEGORY_UNLOCKED events from the event bus
+  // Listen to CATEGORY_UNLOCKED events from the event bus (fired by preference-engine)
   useEffect(() => {
     if (!eventBus) return;
 
@@ -113,7 +119,7 @@ export function useCategoryUnlock({
   }, [eventBus, unlockCategory, announceUnlock]);
 
   // Also detect client-side unlocks from the preference store
-  // (recordSwipe in usePreferenceStore computes unlocks client-side)
+  // (recordSwipe in usePreferenceStore computes unlocks client-side for immediate UI feedback)
   useEffect(() => {
     const newCategories = unlockedCategories.filter(
       (cat) => !prevUnlockedRef.current.includes(cat),

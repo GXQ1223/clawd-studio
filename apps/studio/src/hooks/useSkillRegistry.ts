@@ -2,7 +2,6 @@ import { useEffect, useRef, useCallback, useState } from 'react';
 import {
   SkillRegistry,
   SkillEventBus,
-  type SkillPlugin,
   type SkillContext,
   type Discipline,
   type TasteProfile,
@@ -11,6 +10,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useAgentStore } from '@/stores/useAgentStore';
+import { createSkillInstance, getAvailableSkillSlugs } from '@/skills/skill-factory';
 
 interface SkillRegistryState {
   registry: SkillRegistry | null;
@@ -46,6 +46,7 @@ export function useSkillRegistry(options: UseSkillRegistryOptions): SkillRegistr
 
   const registryRef = useRef<SkillRegistry | null>(null);
   const eventBusRef = useRef<SkillEventBus | null>(null);
+  const registeredSlugsRef = useRef<Set<string>>(new Set());
 
   const buildContext = useCallback((): SkillContext => {
     const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string ?? 'http://localhost:54321';
@@ -78,6 +79,9 @@ export function useSkillRegistry(options: UseSkillRegistryOptions): SkillRegistr
         registryRef.current = new SkillRegistry(eventBusRef.current);
       }
 
+      const eventBus = eventBusRef.current;
+      const registry = registryRef.current;
+
       // Load enabled skills from project_skills table
       const { data: projectSkills, error: dbError } = await supabase
         .from('project_skills')
@@ -88,15 +92,51 @@ export function useSkillRegistry(options: UseSkillRegistryOptions): SkillRegistr
         throw new Error(`Failed to load skills: ${dbError.message}`);
       }
 
-      const enabledSlugs = (projectSkills ?? [])
-        .filter((ps) => ps.enabled)
-        .map((ps) => ps.skill_slug);
+      // Determine which skills should be enabled
+      let enabledSlugs: string[];
+
+      if (!projectSkills || projectSkills.length === 0) {
+        // No project_skills rows — use all available skills as defaults
+        enabledSlugs = getAvailableSkillSlugs();
+      } else {
+        enabledSlugs = projectSkills
+          .filter((ps) => ps.enabled)
+          .map((ps) => ps.skill_slug);
+      }
+
+      // Register skills that aren't registered yet
+      const context = buildContext();
+      for (const slug of enabledSlugs) {
+        if (!registeredSlugsRef.current.has(slug)) {
+          const skillInstance = createSkillInstance(slug, eventBus);
+          if (skillInstance) {
+            try {
+              await registry.register(skillInstance, context);
+              registeredSlugsRef.current.add(slug);
+            } catch (err) {
+              console.error(`Failed to register skill "${slug}":`, err);
+            }
+          }
+        }
+      }
+
+      // Unregister skills that are no longer enabled
+      for (const slug of registeredSlugsRef.current) {
+        if (!enabledSlugs.includes(slug)) {
+          try {
+            await registry.unregister(slug);
+            registeredSlugsRef.current.delete(slug);
+          } catch (err) {
+            console.error(`Failed to unregister skill "${slug}":`, err);
+          }
+        }
+      }
 
       setEnabledSkills(enabledSlugs);
 
       setState({
-        registry: registryRef.current,
-        eventBus: eventBusRef.current,
+        registry,
+        eventBus,
         isLoading: false,
         error: null,
         enabledSlugs,
@@ -109,11 +149,13 @@ export function useSkillRegistry(options: UseSkillRegistryOptions): SkillRegistr
         error: message,
       }));
     }
-  }, [user?.id, projectId, setEnabledSkills]);
+  }, [user?.id, projectId, setEnabledSkills, buildContext]);
 
   // Load on mount and when projectId changes
   useEffect(() => {
     loadSkills();
+
+    const registeredSlugs = registeredSlugsRef.current;
 
     return () => {
       // Cleanup: unregister all skills on unmount
@@ -123,6 +165,7 @@ export function useSkillRegistry(options: UseSkillRegistryOptions): SkillRegistr
           registryRef.current.unregister(skill.manifest.slug).catch(console.error);
         }
       }
+      registeredSlugs.clear();
       if (eventBusRef.current) {
         eventBusRef.current.removeAllListeners();
       }
@@ -149,26 +192,28 @@ export function useSkillRegistry(options: UseSkillRegistryOptions): SkillRegistr
       // If disabling, unregister from registry
       if (!enabled && registryRef.current?.hasSkill(slug)) {
         await registryRef.current.unregister(slug);
+        registeredSlugsRef.current.delete(slug);
+      }
+
+      // If enabling, register the skill
+      if (enabled && !registeredSlugsRef.current.has(slug) && eventBusRef.current && registryRef.current) {
+        const skillInstance = createSkillInstance(slug, eventBusRef.current);
+        if (skillInstance) {
+          const context = buildContext();
+          try {
+            await registryRef.current.register(skillInstance, context);
+            registeredSlugsRef.current.add(slug);
+          } catch (err) {
+            console.error(`Failed to register skill "${slug}":`, err);
+          }
+        }
       }
 
       // Reload skill state
       await loadSkills();
     },
-    [projectId, loadSkills]
+    [projectId, loadSkills, buildContext]
   );
-
-  const registerSkill = useCallback(
-    async (skill: SkillPlugin) => {
-      if (!registryRef.current) return;
-      const context = buildContext();
-      await registryRef.current.register(skill, context);
-    },
-    [buildContext]
-  );
-
-  // Expose registerSkill through the registry ref for external use
-  // The actual skill instances will be registered when skill implementations are available
-  void registerSkill;
 
   return {
     ...state,
