@@ -288,7 +288,7 @@
       "phase": 5,
       "title": "Build update-taste-profile edge function",
       "description": "Create supabase/functions/update-taste-profile/index.ts. Reads all preference_signals for the user. Computes style_vector, color_preferences, material_preferences, spatial_preferences, layout_preferences, furniture_preferences using EMA (decay 0.95). Computes per-category confidence scores (category_confidence). Computes overall confidence. Updates profiles.taste_profile. Verify JWT. Validate with Zod.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "1 day",
       "dependencies": ["1.3"],
