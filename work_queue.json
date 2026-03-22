@@ -323,7 +323,7 @@
       "phase": 6,
       "title": "Build generate-render edge function with taste conditioning",
       "description": "Create supabase/functions/generate-render/index.ts. Verify JWT. Accept: { prompt, category, style, projectType, viewType, tasteProfile, floorPlanUrl?, roomMetadata? }. Build category-specific and discipline-specific prompts. Inject taste profile: top 5 positive style keywords, top 3 negative as avoidance, category-specific preferences. Add exploration noise with probability (1 - confidence). Call Gemini 2.5 Flash. Upload to Storage. Insert into renders table. Rate limit: 20/hr/user.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "2 days",
       "dependencies": ["1.3"],
