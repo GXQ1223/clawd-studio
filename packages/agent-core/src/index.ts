@@ -1,4 +1,26 @@
 // @clawd/agent-core — Core agent types and classes
-// Exports will be added as the agent-core package is built out.
 
-export {};
+export type {
+  Discipline,
+  SwipeCategory,
+  TasteProfile,
+  AgentToolDefinition,
+  AgentToolParameter,
+  SwipeRecordedPayload,
+  TasteProfileUpdatedPayload,
+  CategoryUnlockedPayload,
+  VoiceTranscribedPayload,
+  RenderGeneratedPayload,
+  ReferenceAnalyzedPayload,
+  FloorPlanUpdatedPayload,
+  ModelGeneratedPayload,
+  ConversationSignalPayload,
+  SkillHooks,
+  SkillManifest,
+  SkillContext,
+  SkillToolResult,
+  SkillMessage,
+  SkillEventType,
+  SkillEvent,
+  SkillPlugin,
+} from './skills/types.js';
