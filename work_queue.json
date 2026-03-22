@@ -306,7 +306,7 @@
       "phase": 5,
       "title": "Build useTasteProfile hook and TasteProfile visualization",
       "description": "Create useTasteProfile.ts — loads taste profile from profiles table, subscribes to Supabase realtime for updates. Create TasteProfileCard component — radar chart (style dimensions), color swatches, material chips, per-category confidence bars. Create DesignDNA component — gamified reveal of taste profile, shown after 3-day streak.",
-      "status": "pending",
+      "status": "done",
       "priority": "high",
       "estimated_effort": "1.5 days",
       "dependencies": ["5.1", "1.4"],
