@@ -229,7 +229,7 @@
       "phase": 4,
       "title": "Build category-specific swipe card components",
       "description": "Create specialized card components for each swipe category: RenderingCard (full image), FloorLayoutCard (top-down plan with room labels), ColorPaletteCard (5-color swatch strip with names), MaterialCard (material sample with name/texture), AxonometricCard (axon drawing), FurnitureCard (room layout with furniture highlighted), MovementFlowCard (circulation diagram with arrows), Model3DCard (mini Three.js viewport with OrbitControls — user can rotate before swiping, interaction_data recorded). SwipeCard component auto-selects the right card type based on the swipe_queue item's category field.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "3 days",
       "dependencies": ["4.1"],

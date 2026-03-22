@@ -1,6 +1,17 @@
 import { memo } from 'react';
 import { Badge } from '@/components/ui/badge';
-import type { SwipeQueueItem } from '@/stores/types';
+import type { SwipeQueueItem, SwipeCategory } from '@/stores/types';
+import {
+  RenderingCard,
+  FloorLayoutCard,
+  ColorPaletteCard,
+  MaterialCard,
+  AxonometricCard,
+  FurnitureCard,
+  MovementFlowCard,
+  Model3DCard,
+} from '@/components/swipe-categories';
+import type { CategoryCardProps } from '@/components/swipe-categories';
 
 interface SwipeCardProps {
   item: SwipeQueueItem;
@@ -17,8 +28,20 @@ const CATEGORY_LABELS: Record<string, string> = {
   furniture: 'Furniture',
 };
 
+const CATEGORY_CARD_MAP: Record<SwipeCategory, React.ComponentType<CategoryCardProps>> = {
+  rendering: RenderingCard,
+  floor_layout: FloorLayoutCard,
+  color_palette: ColorPaletteCard,
+  material: MaterialCard,
+  axonometric: AxonometricCard,
+  furniture: FurnitureCard,
+  movement_flow: MovementFlowCard,
+  '3d_model': Model3DCard,
+};
+
 function SwipeCardInner({ item }: SwipeCardProps) {
   const categoryLabel = CATEGORY_LABELS[item.category] ?? item.category;
+  const CategoryComponent = CATEGORY_CARD_MAP[item.category] ?? RenderingCard;
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-card border border-border">
@@ -38,14 +61,9 @@ function SwipeCardInner({ item }: SwipeCardProps) {
         </div>
       )}
 
-      {/* Design image */}
+      {/* Category-specific card content */}
       <div className="flex-1 overflow-hidden">
-        <img
-          src={item.imageUrl}
-          alt={item.prompt}
-          className="h-full w-full object-cover"
-          draggable={false}
-        />
+        <CategoryComponent item={item} />
       </div>
 
       {/* Style tags at bottom */}
