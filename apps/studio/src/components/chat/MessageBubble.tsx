@@ -1,0 +1,70 @@
+import { memo } from 'react'
+import { motion } from 'framer-motion'
+import { Mic } from 'lucide-react'
+import type { AgentMessage } from '@/stores/types'
+import { cn } from '@/lib/utils'
+
+interface MessageBubbleProps {
+  message: AgentMessage
+}
+
+function formatTime(dateString: string): string {
+  const date = new Date(dateString)
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+
+function MessageBubbleInner({ message }: MessageBubbleProps) {
+  const { role, content, messageType, createdAt } = message
+
+  if (role === 'system') {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex justify-center px-4 py-1"
+      >
+        <div className="max-w-md rounded-lg bg-muted/50 px-4 py-2 text-center text-xs text-muted-foreground">
+          {content}
+        </div>
+      </motion.div>
+    )
+  }
+
+  const isUser = role === 'user'
+  const isVoice = messageType === 'voice'
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={cn('flex px-4 py-1', isUser ? 'justify-end' : 'justify-start')}
+    >
+      <div
+        className={cn(
+          'max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
+          isUser
+            ? 'bg-primary text-primary-foreground'
+            : 'bg-card text-card-foreground border border-border'
+        )}
+      >
+        {isVoice && (
+          <div className="mb-1 flex items-center gap-1.5 text-xs opacity-70">
+            <Mic className="h-3 w-3" />
+            <span>Voice message</span>
+          </div>
+        )}
+        <p className="whitespace-pre-wrap">{content}</p>
+        <p
+          className={cn(
+            'mt-1 text-[10px]',
+            isUser ? 'text-primary-foreground/60' : 'text-muted-foreground'
+          )}
+        >
+          {formatTime(createdAt)}
+        </p>
+      </div>
+    </motion.div>
+  )
+}
+
+export const MessageBubble = memo(MessageBubbleInner)

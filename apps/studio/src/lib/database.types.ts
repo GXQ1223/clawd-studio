@@ -52,6 +52,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       projects: {
         Row: {
@@ -90,6 +91,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       preference_signals: {
         Row: {
@@ -131,6 +133,7 @@ export interface Database {
           metadata?: Json
           created_at?: string
         }
+        Relationships: []
       }
       swipe_queue: {
         Row: {
@@ -175,6 +178,7 @@ export interface Database {
           status?: 'pending' | 'swiped' | 'expired'
           created_at?: string
         }
+        Relationships: []
       }
       swipe_events: {
         Row: {
@@ -210,6 +214,7 @@ export interface Database {
           interaction_data?: Json
           created_at?: string
         }
+        Relationships: []
       }
       reference_images: {
         Row: {
@@ -242,6 +247,7 @@ export interface Database {
           annotations?: string[]
           created_at?: string
         }
+        Relationships: []
       }
       user_achievements: {
         Row: {
@@ -268,6 +274,7 @@ export interface Database {
           metadata?: Json
           created_at?: string
         }
+        Relationships: []
       }
       project_skills: {
         Row: {
@@ -294,6 +301,7 @@ export interface Database {
           config?: Json
           created_at?: string
         }
+        Relationships: []
       }
       agent_sessions: {
         Row: {
@@ -323,6 +331,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       agent_messages: {
         Row: {
@@ -352,6 +361,7 @@ export interface Database {
           metadata?: Json
           created_at?: string
         }
+        Relationships: []
       }
       renders: {
         Row: {
@@ -390,6 +400,7 @@ export interface Database {
           alignment_score?: number | null
           created_at?: string
         }
+        Relationships: []
       }
       taste_profile_history: {
         Row: {
@@ -413,6 +424,7 @@ export interface Database {
           snapshot_date?: string
           created_at?: string
         }
+        Relationships: []
       }
       meshy_tasks: {
         Row: {
@@ -448,6 +460,7 @@ export interface Database {
           created_at?: string
           completed_at?: string | null
         }
+        Relationships: []
       }
     }
     Views: Record<string, never>

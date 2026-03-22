@@ -96,7 +96,7 @@
       "phase": 2,
       "title": "Build the ChatGPT-style chat interface",
       "description": "Create the core chat experience that looks and feels like ChatGPT/Claude. Create Project.tsx page (the main experience page — /project/:projectId). Create ChatWindow component — vertical scrolling message list, auto-scroll to bottom, message grouping by time. Create MessageBubble component — user messages (right-aligned, accent color), assistant messages (left-aligned, subtle bg), system messages (centered, muted). Create ChatInput component — text input bar at bottom, send button, prominent microphone button (placeholder for now), image upload button (placeholder). Install Framer Motion. Wire to useAgentStore for messages. Persist messages to agent_messages table.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "2 days",
       "dependencies": ["1.2", "1.3", "1.4"],
