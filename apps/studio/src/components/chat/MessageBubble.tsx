@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Mic, ImageIcon } from 'lucide-react'
 import type { AgentMessage } from '@/stores/types'
 import { cn } from '@/lib/utils'
+import { WeeklyReport } from '@/components/gamification/WeeklyReport'
 
 interface MessageBubbleProps {
   message: AgentMessage
@@ -34,6 +35,23 @@ function MessageBubbleInner({ message }: MessageBubbleProps) {
   const isVoice = messageType === 'voice'
   const isImage = messageType === 'image'
   const imageUrl = metadata?.imageUrl as string | undefined
+  const metadataType = (metadata?.type as string) ?? ''
+
+  // Weekly report — render rich component instead of plain text
+  if (metadataType === 'weekly_report' && metadata?.report_data) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="py-1"
+      >
+        <WeeklyReport data={metadata.report_data as Parameters<typeof WeeklyReport>[0]['data']} />
+        <p className="mt-1 px-4 text-[10px] text-muted-foreground">
+          {formatTime(createdAt)}
+        </p>
+      </motion.div>
+    )
+  }
 
   return (
     <motion.div

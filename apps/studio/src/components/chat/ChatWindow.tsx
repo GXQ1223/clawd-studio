@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion'
 import { MessageBubble } from './MessageBubble'
 import { SwipeInline } from '@/components/swipe/SwipeInline'
 import { DailyDropBanner } from '@/components/gamification/DailyDropBanner'
+import { DailyChallengeBanner } from '@/components/gamification/DailyChallengeBanner'
 import { CategoryUnlock } from '@/components/gamification/CategoryUnlock'
 import { useAgentStore } from '@/stores/useAgentStore'
 import { useUIStore } from '@/stores/useUIStore'
@@ -47,6 +48,9 @@ export function ChatWindow({ projectId, sessionId, eventBus }: ChatWindowProps) 
         {!swipeMode && (
           <DailyDropBanner onStartSwipe={handleStartSwipe} />
         )}
+
+        {/* Daily challenge progress */}
+        {!swipeMode && <DailyChallengeBanner />}
 
         {messages.length === 0 && !swipeMode && (
           <div className="flex flex-col items-center justify-center gap-3 px-4 py-20 text-center">

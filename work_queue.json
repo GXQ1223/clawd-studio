@@ -506,7 +506,7 @@
       "phase": 8,
       "title": "Build weekly taste report and daily challenges",
       "description": "Create generate-weekly-report edge function — compiles swipe stats per category, taste profile changes, Design of the Week. Create WeeklyReport component displayed in chat on Sundays. Create DailyChallenge system — Style Safari, Speed Round, Contrast Day, Designer's Choice, Category Deep Dive. Challenges appear in chat. Store taste_profile snapshots weekly in taste_profile_history.",
-      "status": "pending",
+      "status": "done",
       "priority": "medium",
       "estimated_effort": "2 days",
       "dependencies": ["8.1", "5.3"],
