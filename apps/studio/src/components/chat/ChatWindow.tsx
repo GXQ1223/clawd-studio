@@ -3,8 +3,10 @@ import { AnimatePresence } from 'framer-motion'
 import { MessageBubble } from './MessageBubble'
 import { SwipeInline } from '@/components/swipe/SwipeInline'
 import { DailyDropBanner } from '@/components/gamification/DailyDropBanner'
+import { CategoryUnlock } from '@/components/gamification/CategoryUnlock'
 import { useAgentStore } from '@/stores/useAgentStore'
 import { useUIStore } from '@/stores/useUIStore'
+import { useCategoryUnlock } from '@/hooks/useCategoryUnlock'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import type { SkillEventBus } from '@clawd/agent-core'
 
@@ -20,6 +22,11 @@ export function ChatWindow({ projectId, sessionId, eventBus }: ChatWindowProps) 
   const swipeMode = useUIStore((s) => s.swipeMode)
   const setSwipeMode = useUIStore((s) => s.setSwipeMode)
   const bottomRef = useRef<HTMLDivElement>(null)
+
+  const { celebratingCategory, dismissCelebration } = useCategoryUnlock({
+    eventBus,
+    sessionId,
+  })
 
   const handleStartSwipe = useCallback(() => {
     setSwipeMode(true)
@@ -78,6 +85,12 @@ export function ChatWindow({ projectId, sessionId, eventBus }: ChatWindowProps) 
 
         <div ref={bottomRef} />
       </div>
+
+      {/* Category unlock celebration overlay */}
+      <CategoryUnlock
+        category={celebratingCategory}
+        onDismiss={dismissCelebration}
+      />
     </ScrollArea>
   )
 }

@@ -470,7 +470,7 @@
       "phase": 8,
       "title": "Build category unlock progression",
       "description": "Create CategoryUnlock component — celebratory animation when a new swipe category unlocks. Create CategoryProgress component — shows which categories are unlocked and progress toward next unlock. Wire to preference-engine's CATEGORY_UNLOCKED event. Agent announces unlocks in chat: 'You've unlocked Floor Layouts! Ready to find your perfect floor plan?' Update swipe queue to include newly unlocked categories.",
-      "status": "pending",
+      "status": "done",
       "priority": "high",
       "estimated_effort": "1 day",
       "dependencies": ["5.1", "4.3"],
