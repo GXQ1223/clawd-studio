@@ -22,7 +22,7 @@
       "phase": 1,
       "title": "Initialize monorepo with pnpm workspaces",
       "description": "Create root directory. Initialize pnpm workspace with pnpm-workspace.yaml (packages/* and apps/*). Create root package.json with workspace scripts (dev, build, test, lint). Scaffold apps/studio/ with Vite + React + TypeScript. Create packages/agent-core/ with package.json and tsconfig.json. Install shared devDeps: typescript, eslint, prettier, vitest. Verify pnpm install and pnpm --filter studio dev work.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "0.5 day",
       "dependencies": [],
