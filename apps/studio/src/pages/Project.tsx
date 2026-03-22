@@ -155,7 +155,7 @@ export default function Project() {
 
   if (!sessionLoaded) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
+      <div className="flex h-full items-center justify-center">
         <div className="flex gap-1.5">
           <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
           <span className="h-2 w-2 animate-pulse rounded-full bg-primary [animation-delay:150ms]" />
@@ -166,7 +166,7 @@ export default function Project() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-background">
+    <div className="flex h-full flex-col">
       <ChatWindow />
       <ChatInput onSend={handleSend} disabled={isProcessing} />
     </div>

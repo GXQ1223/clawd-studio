@@ -117,7 +117,7 @@
       "phase": 2,
       "title": "Build app shell with routing, layout, and project dashboard",
       "description": "Set up React Router v6 with routes: / (dashboard), /auth, /project/:projectId (main chat experience). Create ProtectedRoute. Create layout: TopNav (logo, streak counter placeholder, user menu), minimal Sidebar (collapsible). Create Index.tsx dashboard with project grid, New Project button. Create NewProjectModal (title, description, project_type dropdown). Wire project CRUD.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "1.5 days",
       "dependencies": ["2.1"],
