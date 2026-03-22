@@ -190,7 +190,7 @@
       "phase": 3,
       "title": "Build useDesignerAgent and useSkillRegistry hooks",
       "description": "Create useSkillRegistry.ts — loads enabled skills from project_skills, instantiates registry. Create useDesignerAgent.ts — instantiates DesignerAgent with registry and taste profile, exposes sendMessage, messages[], isProcessing. Build SkillManager sidebar panel. Wire agent responses into the ChatWindow.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "1.5 days",
       "dependencies": ["3.3", "2.1"],

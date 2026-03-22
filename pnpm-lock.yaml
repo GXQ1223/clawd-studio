@@ -14,6 +14,9 @@ importers:
 
   apps/studio:
     dependencies:
+      '@clawd/agent-core':
+        specifier: workspace:*
+        version: link:../../packages/agent-core
       '@supabase/supabase-js':
         specifier: ^2.99.3
         version: 2.99.3

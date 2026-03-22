@@ -1,35 +1,52 @@
-import { useCallback, useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { ChatWindow } from '@/components/chat/ChatWindow'
-import { ChatInput } from '@/components/chat/ChatInput'
-import { useAgentStore } from '@/stores/useAgentStore'
-import { useAuth } from '@/hooks/useAuth'
-import { supabase } from '@/lib/supabase'
-import type { AgentMessage } from '@/stores/types'
-import type { Database, Json } from '@/lib/database.types'
+import { useCallback, useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { ChatWindow } from '@/components/chat/ChatWindow';
+import { ChatInput } from '@/components/chat/ChatInput';
+import { SkillManager } from '@/components/layout/SkillManager';
+import { useAgentStore } from '@/stores/useAgentStore';
+import { usePreferenceStore } from '@/stores/usePreferenceStore';
+import { useUIStore } from '@/stores/useUIStore';
+import { useAuth } from '@/hooks/useAuth';
+import { useSkillRegistry } from '@/hooks/useSkillRegistry';
+import { useDesignerAgent } from '@/hooks/useDesignerAgent';
+import { supabase } from '@/lib/supabase';
+import type { AgentMessage } from '@/stores/types';
+import type { Database } from '@/lib/database.types';
+import type { Discipline } from '@clawd/agent-core';
 
-type AgentMessageRow = Database['public']['Tables']['agent_messages']['Row']
+type AgentMessageRow = Database['public']['Tables']['agent_messages']['Row'];
 
 export default function Project() {
-  const { projectId } = useParams<{ projectId: string }>()
-  const { user } = useAuth()
-  const {
-    addMessage,
-    setMessages,
-    setCurrentSession,
-    currentSession,
-    isProcessing,
-    setIsProcessing,
-  } = useAgentStore()
-  const [sessionLoaded, setSessionLoaded] = useState(false)
+  const { projectId } = useParams<{ projectId: string }>();
+  const { user } = useAuth();
+  const { setMessages, setCurrentSession, currentSession, isProcessing } =
+    useAgentStore();
+  const tasteProfile = usePreferenceStore((s) => s.tasteProfile);
+  const activeCategory = usePreferenceStore((s) => s.activeCategory);
+  const sidebarOpen = useUIStore((s) => s.sidebarOpen);
+  const activeSidebarTab = useUIStore((s) => s.activeSidebarTab);
+
+  const [sessionLoaded, setSessionLoaded] = useState(false);
+  const [projectType, setProjectType] = useState<Discipline>('interior');
 
   // Load or create session and messages
   useEffect(() => {
-    if (!projectId || !user) return
+    if (!projectId || !user) return;
 
-    let cancelled = false
+    let cancelled = false;
 
     async function loadSession() {
+      // Load project type
+      const { data: project } = await supabase
+        .from('projects')
+        .select('project_type')
+        .eq('id', projectId!)
+        .single();
+
+      if (!cancelled && project?.project_type) {
+        setProjectType(project.project_type as Discipline);
+      }
+
       // Find existing active session or create one
       const { data: existing } = await supabase
         .from('agent_sessions')
@@ -38,14 +55,14 @@ export default function Project() {
         .eq('status', 'active')
         .order('created_at', { ascending: false })
         .limit(1)
-        .single()
+        .single();
 
-      if (cancelled) return
+      if (cancelled) return;
 
-      let sessionId: string
+      let sessionId: string;
 
       if (existing) {
-        sessionId = existing.id
+        sessionId = existing.id;
       } else {
         const { data: created, error } = await supabase
           .from('agent_sessions')
@@ -55,25 +72,25 @@ export default function Project() {
             status: 'active',
           })
           .select('id')
-          .single()
+          .single();
 
         if (error || !created) {
-          console.error('Failed to create session:', error)
-          return
+          console.error('Failed to create session:', error);
+          return;
         }
-        sessionId = created.id
+        sessionId = created.id;
       }
 
-      setCurrentSession(sessionId)
+      setCurrentSession(sessionId);
 
       // Load messages for this session
       const { data: msgs } = await supabase
         .from('agent_messages')
         .select('*')
         .eq('session_id', sessionId)
-        .order('created_at', { ascending: true })
+        .order('created_at', { ascending: true });
 
-      if (cancelled) return
+      if (cancelled) return;
 
       if (msgs && msgs.length > 0) {
         const mapped: AgentMessage[] = (msgs as AgentMessageRow[]).map((m) => ({
@@ -84,74 +101,60 @@ export default function Project() {
           messageType: m.message_type,
           metadata: m.metadata as Record<string, unknown> | null,
           createdAt: m.created_at,
-        }))
-        setMessages(mapped)
+        }));
+        setMessages(mapped);
       } else {
-        setMessages([])
+        setMessages([]);
       }
 
-      setSessionLoaded(true)
+      setSessionLoaded(true);
     }
 
-    loadSession()
+    loadSession();
 
     return () => {
-      cancelled = true
-    }
-  }, [projectId, user, setCurrentSession, setMessages])
+      cancelled = true;
+    };
+  }, [projectId, user, setCurrentSession, setMessages]);
 
-  const persistMessage = useCallback(
-    async (msg: AgentMessage) => {
-      await supabase.from('agent_messages').insert({
-        id: msg.id,
-        session_id: msg.sessionId,
-        role: msg.role,
-        content: msg.content,
-        message_type: msg.messageType,
-        metadata: (msg.metadata ?? {}) as Json,
-      })
-    },
-    []
-  )
+  // Initialize skill registry
+  const {
+    registry,
+    enabledSlugs,
+    isLoading: skillsLoading,
+    toggleSkill,
+  } = useSkillRegistry({
+    projectId: projectId ?? '',
+    projectType,
+    sessionId: currentSession ?? '',
+    tasteProfile,
+    activeCategory,
+  });
+
+  // Initialize designer agent
+  const { sendMessage } = useDesignerAgent({
+    projectId: projectId ?? '',
+    sessionId: currentSession ?? '',
+    projectType,
+    registry,
+    tasteProfile,
+    activeCategory,
+  });
 
   const handleSend = useCallback(
     async (content: string) => {
-      if (!currentSession) return
-
-      const userMessage: AgentMessage = {
-        id: crypto.randomUUID(),
-        sessionId: currentSession,
-        role: 'user',
-        content,
-        messageType: 'text',
-        metadata: null,
-        createdAt: new Date().toISOString(),
-      }
-
-      addMessage(userMessage)
-      await persistMessage(userMessage)
-
-      // Simulate assistant response (will be replaced by real agent in task 3.4)
-      setIsProcessing(true)
-
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-
-      const assistantMessage: AgentMessage = {
-        id: crypto.randomUUID(),
-        sessionId: currentSession,
-        role: 'assistant',
-        content: getPlaceholderResponse(content),
-        messageType: 'text',
-        metadata: null,
-        createdAt: new Date().toISOString(),
-      }
-
-      addMessage(assistantMessage)
-      await persistMessage(assistantMessage)
-      setIsProcessing(false)
+      if (!currentSession) return;
+      await sendMessage(content, 'text');
     },
-    [currentSession, addMessage, persistMessage, setIsProcessing]
-  )
+    [currentSession, sendMessage]
+  );
+
+  const handleToggleSkill = useCallback(
+    async (slug: string, enabled: boolean) => {
+      await toggleSkill(slug, enabled);
+    },
+    [toggleSkill]
+  );
 
   if (!sessionLoaded) {
     return (
@@ -162,24 +165,26 @@ export default function Project() {
           <span className="h-2 w-2 animate-pulse rounded-full bg-primary [animation-delay:300ms]" />
         </div>
       </div>
-    )
+    );
   }
 
   return (
-    <div className="flex h-full flex-col">
-      <ChatWindow />
-      <ChatInput onSend={handleSend} disabled={isProcessing} />
-    </div>
-  )
-}
+    <div className="flex h-full">
+      <div className="flex flex-1 flex-col">
+        <ChatWindow />
+        <ChatInput onSend={handleSend} disabled={isProcessing} />
+      </div>
 
-function getPlaceholderResponse(input: string): string {
-  const lower = input.toLowerCase()
-  if (lower.includes('hello') || lower.includes('hi') || lower.includes('hey')) {
-    return "Hey! I'm your design agent. Tell me about the space you're envisioning — or just talk to me. Feel free to use the microphone, it's the fastest way to share your vision."
-  }
-  if (lower.includes('style') || lower.includes('design')) {
-    return "Great — let's explore your style! Once we have a few signals, I'll start showing you designs to swipe through. Each swipe teaches me more about your taste."
-  }
-  return "Got it! I'm building up your taste profile as we talk. Soon I'll have enough to show you some designs — you'll be able to swipe through them right here in our chat."
+      {/* Skill Manager panel in sidebar area */}
+      {sidebarOpen && activeSidebarTab === 'skills' && (
+        <div className="w-72 shrink-0 border-l border-border bg-background">
+          <SkillManager
+            enabledSlugs={enabledSlugs}
+            onToggle={handleToggleSkill}
+            isLoading={skillsLoading}
+          />
+        </div>
+      )}
+    </div>
+  );
 }
