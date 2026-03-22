@@ -40,7 +40,7 @@
       "phase": 1,
       "title": "Configure TailwindCSS, shadcn/ui, and dark design system",
       "description": "In apps/studio/: Install TailwindCSS 4. Install shadcn/ui with dark theme. Create src/index.css with CSS custom properties: --background (#0a0a0a), --foreground (#fafafa), --primary (accent), --muted, --border. Gallery aesthetic: monochromatic, minimal, professional with playful edge. Install shadcn components: button, card, dialog, dropdown-menu, input, label, scroll-area, separator, sheet, skeleton, switch, tabs, toast, toggle, tooltip, badge, progress, avatar.",
-      "status": "pending",
+      "status": "done",
       "priority": "critical",
       "estimated_effort": "0.5 day",
       "dependencies": ["1.1"],
